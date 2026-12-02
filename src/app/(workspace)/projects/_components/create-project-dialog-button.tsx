@@ -13,7 +13,7 @@ type CreateProjectDialogButtonProps = {
 };
 
 export default function CreateProjectDialogButton({
-  label = 'Create project',
+  label = 'Create goal',
   className,
 }: CreateProjectDialogButtonProps) {
   const router = useRouter();

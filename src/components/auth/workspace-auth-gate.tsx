@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api-client';
 import { useCurrentUser } from '@/features/auth/data';
 import { Button } from '@/components/ui/button';
+import { WorkspaceSkeleton, WorkspaceSkeletonFallback } from '@/components/loading/workspace-skeleton';
 
 export function WorkspaceAuthGate({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -27,7 +28,7 @@ export function WorkspaceAuthGate({ children }: { children: ReactNode }) {
   }, [queryClient, router]);
 
   if (currentUser.isLoading || isUnauthorized) {
-    return <main className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">Loading your workspace…</main>;
+    return <Suspense fallback={<WorkspaceSkeletonFallback />}><WorkspaceSkeleton /></Suspense>;
   }
 
   if (currentUser.isError) {
@@ -40,7 +41,7 @@ export function WorkspaceAuthGate({ children }: { children: ReactNode }) {
   }
 
   if (!currentUser.data) {
-    return <main className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">Loading your workspace…</main>;
+    return <Suspense fallback={<WorkspaceSkeletonFallback />}><WorkspaceSkeleton /></Suspense>;
   }
 
   return children;

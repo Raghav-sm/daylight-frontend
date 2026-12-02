@@ -72,7 +72,7 @@ export function ProjectRowActions({ project }: { project: ProjectSummary }) {
     setDeleteError('');
     const deleted = await handleDelete(project.id);
     if (deleted) setDeleteOpen(false);
-    else setDeleteError('This project could not be deleted. Move or delete its tasks first.');
+    else setDeleteError('This goal could not be deleted. Move or delete its steps first.');
   }
 
   return (
@@ -110,13 +110,13 @@ export function ProjectRowActions({ project }: { project: ProjectSummary }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{project.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>This permanently deletes the project. Projects with tasks cannot be deleted.</AlertDialogDescription>
+            <AlertDialogDescription>This permanently deletes the goal. Goals with steps cannot be deleted.</AlertDialogDescription>
           </AlertDialogHeader>
           {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <Button type="button" variant="destructive" disabled={deleteProject.isPending} onClick={() => void confirmDelete()}>
-              {deleteProject.isPending ? 'Deleting…' : 'Delete project'}
+              {deleteProject.isPending ? 'Deleting…' : 'Delete goal'}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

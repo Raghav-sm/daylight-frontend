@@ -85,27 +85,27 @@ export default function AddTaskDialogButton({
         {trigger ?? (
           <Button type="button" size="sm">
             <Plus aria-hidden="true" />
-            Add task
+            Add step
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="flex max-h-[min(90vh,46rem)] max-w-xl flex-col overflow-hidden">
         <DialogHeader>
-          <DialogTitle>Add task</DialogTitle>
+          <DialogTitle>Add a step</DialogTitle>
           <DialogDescription>
-            Create a task and set its details. You can add subtasks after creating it.
+            Add a step to this goal. You can add checklist items after creating it.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submitTask} className="flex min-h-0 flex-col">
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto py-1 pr-1">
             <div>
               <label htmlFor="new-task-title" className="mb-1.5 block text-sm font-medium">
-                Title
+                Step name
               </label>
               <Input
                 id="new-task-title"
                 autoFocus
-                placeholder="What needs to get done?"
+                placeholder="What would you like to move forward?"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 required
@@ -126,11 +126,11 @@ export default function AddTaskDialogButton({
             {!fixedProject && projects.length > 0 && (
               <div>
                 <label htmlFor="new-task-project" className="mb-1.5 block text-sm font-medium">
-                  Project
+                  Goal
                 </label>
                 <Select value={projectId} onValueChange={setProjectId}>
-                  <SelectTrigger id="new-task-project" aria-label="Project">
-                    <SelectValue placeholder="Choose a project" />
+                  <SelectTrigger id="new-task-project" aria-label="Goal">
+                    <SelectValue placeholder="Choose a goal" />
                   </SelectTrigger>
                   <SelectContent>
                     {projects.map((project) => (
@@ -143,7 +143,7 @@ export default function AddTaskDialogButton({
               </div>
             )}
             {projects.length === 0 && (
-              <p className="text-sm text-muted-foreground">Create a project before adding a task.</p>
+              <p className="text-sm text-muted-foreground">Create a goal before adding a step.</p>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">
@@ -195,7 +195,7 @@ export default function AddTaskDialogButton({
               Cancel
             </Button>
             <Button type="submit" size="sm" disabled={!title.trim() || !projectId || saving}>
-              {saving ? 'Creating…' : 'Create task'}
+              {saving ? 'Creating…' : 'Add step'}
             </Button>
           </DialogFooter>
         </form>

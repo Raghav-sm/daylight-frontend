@@ -7,16 +7,16 @@ import { Button } from '@/components/ui/button';
 type Template = {
   title: string;
   description: string;
-  category: 'Planning' | 'Tasks' | 'Review';
+  category: 'Planning' | 'Steps' | 'Review';
   icon: LucideIcon;
   color: 'amber' | 'blue' | 'green' | 'violet';
   prompt: string;
 };
 
 const templates: Template[] = [
-  { title: 'Make a plan for today', description: 'Choose what matters. Find your first step.', category: 'Planning', icon: CalendarDays, color: 'amber', prompt: 'Help me plan today. Ask about my priorities and available time, then suggest a focused task list.' },
-  { title: 'Break down an idea', description: 'From a big idea to a few doable tasks.', category: 'Tasks', icon: Layers3, color: 'blue', prompt: 'Help me break down a task into actionable steps. First, ask me what I want to accomplish.' },
-  { title: 'Prepare a project launch', description: 'A clear checklist, from now to launch day.', category: 'Planning', icon: ListTodo, color: 'green', prompt: 'Help me prepare a project launch checklist. Ask me about the project, target date, and what still needs to happen.' },
+  { title: 'Make a plan for today', description: 'Choose what matters. Find your first step.', category: 'Planning', icon: CalendarDays, color: 'amber', prompt: 'Help me plan today. Ask about my priorities and available time, then suggest a focused list of steps.' },
+  { title: 'Break down an idea', description: 'From a big idea to a few doable steps.', category: 'Steps', icon: Layers3, color: 'blue', prompt: 'Help me break a big goal into actionable steps. First, ask what I want to accomplish.' },
+  { title: 'Prepare a launch', description: 'A clear checklist, from now to launch day.', category: 'Planning', icon: ListTodo, color: 'green', prompt: 'Help me prepare a launch checklist. Ask about the goal, target date, and what still needs to happen.' },
   { title: 'Reflect on the week', description: 'What moved forward. What comes next.', category: 'Review', icon: CheckCheck, color: 'violet', prompt: 'Help me review my week. Ask what I finished, what is blocked, and what I should focus on next.' },
 ];
 
@@ -31,7 +31,7 @@ export function AgentTemplates({ onSelect }: { onSelect: (prompt: string) => voi
           <h2 id="agent-templates-title" className="font-sans text-base font-medium">A place to start</h2>
         </div>
         <div role="group" aria-label="Filter suggestions" className="flex flex-wrap gap-1">
-          {['All', 'Planning', 'Tasks', 'Review'].map((item) => (
+          {['All', 'Planning', 'Steps', 'Review'].map((item) => (
             <Button key={item} type="button" size="xs" variant={category === item ? 'secondary' : 'ghost'} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</Button>
           ))}
         </div>

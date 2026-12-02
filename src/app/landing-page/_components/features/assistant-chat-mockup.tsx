@@ -115,7 +115,7 @@ export function AssistantChatMockup() {
 
         {tick >= secondSentAt && tick < secondReplyAt && (
           <AssistantMessage className={styles.chatMessage}>
-            <span className="text-muted-foreground">Adding the task to To Do<span className={styles.thinkingDots}>…</span></span>
+            <span className="text-muted-foreground">Adding the step to To Do<span className={styles.thinkingDots}>…</span></span>
           </AssistantMessage>
         )}
 
@@ -140,7 +140,7 @@ export function AssistantChatMockup() {
             readOnly
             value={draft}
             placeholder="Help me turn an idea into a plan…"
-            aria-label="Ask Daylight about this project"
+            aria-label="Ask Daylight about this goal"
             className="h-10 min-w-0 border-0 bg-transparent text-sm shadow-none focus-visible:ring-0"
           />
           <Button size="icon-sm" className="shrink-0 rounded-xl" aria-label="Send message" disabled>

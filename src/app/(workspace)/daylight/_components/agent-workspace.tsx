@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { History, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Logo } from '@/components/layout/logo';
 import { useProjects } from '@/features/projects/data';
 import {
@@ -20,9 +21,9 @@ import { ConversationHistory } from './conversation-history';
 import './agent.css';
 
 const suggestions = [
-  { label: 'Plan my day', prompt: 'Help me plan my day around the tasks that matter most.' },
-  { label: 'Break down a task', prompt: 'Help me break a large task into smaller, actionable steps.' },
-  { label: 'Prepare a launch', prompt: 'Help me prepare a launch checklist for my project.' },
+  { label: 'Plan my day', prompt: 'Help me plan my day around the steps that matter most.' },
+  { label: 'Break down a goal', prompt: 'Help me break a big goal into smaller, actionable steps.' },
+  { label: 'Prepare a launch', prompt: 'Help me prepare a launch checklist for one of my goals.' },
 ];
 
 type PendingTurn = {
@@ -204,7 +205,7 @@ export function AgentWorkspace() {
                 <span className="daylight-agent-mark"><Logo size="hero" /></span>
                 <p className="mb-2 mt-2 text-xs font-medium text-muted-foreground">Daylight assistant</p>
                 <h1 className="font-sans text-3xl leading-tight tracking-tight sm:text-[34px]">What would you like to get done?</h1>
-                <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">A starting point for your next idea, a plan for your project,<br className="hidden sm:block" /> or a little clarity on what comes next.</p>
+                <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">A starting point for your next idea, a plan for your goal,<br className="hidden sm:block" /> or a little clarity on what comes next.</p>
               </div>
               <div className="mx-auto w-full max-w-3xl">
                 <AgentComposer value={draft} onChange={setDraft} onSubmit={sendMessage} inputRef={inputRef} projects={projects} projectId={projectId} onProjectChange={setProjectId} models={catalogModels} modelsLoading={modelCatalogQuery.isLoading} modelId={modelId} onModelChange={changeModel} effort={effort} onEffortChange={setEffortOverride} canSend={canSend} isSending={isSending} />
@@ -222,7 +223,7 @@ export function AgentWorkspace() {
             <div className="daylight-agent-chat">
               <section ref={messageListRef} aria-label="Conversation" className="daylight-agent-messages">
                 <div role="log" aria-live="polite" aria-relevant="additions" className="mx-auto max-w-3xl space-y-5 py-6">
-                  {activeId && activeConversationQuery.isLoading && <p className="py-8 text-center text-sm text-muted-foreground">Loading conversation…</p>}
+                  {activeId && activeConversationQuery.isLoading && <div aria-label="Loading conversation" aria-busy="true" className="space-y-6 py-8"><div className="ml-auto max-w-[78%] space-y-2 rounded-2xl rounded-br-md border border-border bg-muted/30 p-4"><Skeleton className="h-3 w-52 max-w-full" /><Skeleton className="h-3 w-36" /></div><div className="max-w-[84%] space-y-3 rounded-2xl rounded-bl-md border border-border bg-card p-4"><Skeleton className="h-3 w-40" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-4/5" /><Skeleton className="h-3 w-2/3" /></div><div className="ml-auto max-w-[72%] space-y-2 rounded-2xl rounded-br-md border border-border bg-muted/30 p-4"><Skeleton className="h-3 w-44" /></div></div>}
                   {activeId && activeConversationQuery.isError && <p role="alert" className="py-8 text-center text-sm text-destructive">This conversation could not be loaded.</p>}
                   {historyMessages.map((message) => (
                     <div key={message.id} className="space-y-5">

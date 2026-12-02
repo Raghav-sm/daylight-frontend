@@ -9,6 +9,7 @@ import {
   type ProjectSettingsView,
 } from '@/components/projects/project-settings-dialog';
 import { PageLayout } from '@/components/layout/page-layout';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   useAddStage,
   useDeleteStage,
@@ -73,7 +74,7 @@ export default function ProjectBoardPage() {
     try {
       await moveTaskStage.mutateAsync({ taskId, projectId, stageId });
     } catch (error) {
-      setMoveError(error instanceof Error ? error.message : 'Could not move this task. Try again.');
+          setMoveError(error instanceof Error ? error.message : 'Could not move this step. Try again.');
     } finally {
       setPendingMoveTaskId((current) => (current === taskId ? null : current));
     }
@@ -112,14 +113,19 @@ export default function ProjectBoardPage() {
         <PageLayout
           maxWidthClassName="max-w-6xl"
           className="mx-0 mb-0 min-w-0 max-w-none flex-1"
+          header={currentProject.isLoading ? (
+            <header className="space-y-2"><Skeleton className="h-8 w-56" /><Skeleton className="h-4 w-72" /></header>
+          ) : undefined}
           title={project ? `${project.name} board` : 'Board'}
-          subtitle="Move tasks between stages by dragging them."
+          subtitle="Move steps between stages by dragging them."
         />
 
-        {project && (
+        {currentProject.isLoading ? (
+          <div className="flex shrink-0 gap-2"><Skeleton className="h-9 w-24" /><Skeleton className="h-9 w-28" /></div>
+        ) : project && (
           <div
             role="toolbar"
-            aria-label="Project actions"
+            aria-label="Goal actions"
             className="flex shrink-0 items-center gap-2"
           >
             <EditProjectDialog

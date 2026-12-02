@@ -3,6 +3,7 @@
 import { ArrowUp, Check, ChevronDown, LoaderCircle, X } from 'lucide-react';
 import type { RefObject } from 'react';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
@@ -112,13 +113,13 @@ export function AgentComposer({
                     <span className="max-w-36 truncate text-foreground">{project.name}</span>
                   </>
                 ) : (
-                  <span>Project</span>
+                  <span>Goal</span>
                 )}
                 <ChevronDown aria-hidden="true" className="size-3.5 opacity-60" />
               </Button>
             </PopoverTrigger>
             <PopoverContent align="start" side={menuSide} sideOffset={6} className="w-52 rounded-lg p-1.5">
-              <p className="mb-1 px-2 text-[11px] font-medium text-muted-foreground">Choose a project</p>
+              <p className="mb-1 px-2 text-[11px] font-medium text-muted-foreground">Choose a goal</p>
               <div className="max-h-48 space-y-0.5 overflow-y-auto">
                 {projects.map((item) => (
                   <Button
@@ -136,7 +137,7 @@ export function AgentComposer({
                 ))}
                 {projects.length === 0 && (
                   <p className="px-2 py-1 text-[11px] text-muted-foreground">
-                    Your projects will appear here when available. You can still write a prompt.
+                    Your goals will appear here when available. You can still write a prompt.
                   </p>
                 )}
               </div>
@@ -147,7 +148,7 @@ export function AgentComposer({
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label="Remove project context"
+              aria-label="Remove goal context"
               className="text-muted-foreground hover:text-foreground"
               disabled={isSending}
               onClick={() => onProjectChange(null)}
@@ -168,7 +169,7 @@ export function AgentComposer({
               className="h-8 gap-1.5 rounded-lg px-2.5 text-xs hover:bg-secondary/80 data-[state=open]:bg-secondary"
             >
               {modelsLoading ? (
-                <span className="text-muted-foreground">Loading models…</span>
+                <span className="flex items-center gap-2"><Skeleton className="h-3.5 w-20" /><Skeleton className="h-3 w-10" /></span>
               ) : (
                 <>
                   <span className="font-medium text-foreground">{selectedModel?.label ?? 'GPT OSS 20B'}</span>

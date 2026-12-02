@@ -10,9 +10,9 @@ import { LandingFooter } from './_components/landing-footer';
 import './landing-page.css';
 
 export const metadata: Metadata = {
-  title: 'Daylight — A clear space for your tasks',
+  title: 'Daylight — A clear space for your goals',
   description:
-    'Projects, tasks, and a helping hand. Organize your work on a board—or simply ask Daylight.',
+    'Goals, steps, and a helping hand. Organize your progress on a board—or simply ask Daylight.',
 };
 
 export default function LandingPage() {

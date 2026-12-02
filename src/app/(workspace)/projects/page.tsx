@@ -12,26 +12,30 @@ import type { ProjectSummary } from '@/features/projects/types';
 
 const PROJECT_COLUMNS: DataTableColumn<ProjectSummary>[] = [
   {
-    label: 'Project',
+    label: 'Goal',
     fieldName: 'name',
+    skeletonClassName: 'w-40',
     formatter: (_value, row) => <ProjectNameCell project={row} />,
   },
   {
-    label: 'Tasks',
+    label: 'Steps',
     fieldName: 'taskCount',
     className: 'text-muted-foreground',
+    skeletonClassName: 'w-10',
     formatter: (_value, row) => row.taskCount,
   },
   {
     label: 'Stages',
     fieldName: 'stageCount',
     className: 'text-muted-foreground',
+    skeletonClassName: 'w-10',
     formatter: (stageCount) => stageCount as number,
   },
   {
     label: 'Actions',
     fieldName: '__actions__',
     type: 'ACTIONS',
+    skeletonClassName: 'ml-auto w-8',
     formatter: (_value, row) => <ProjectRowActions project={row} />,
   },
 ];
@@ -43,8 +47,8 @@ export default function ProjectsPage() {
     <>
       <PageLayout
         maxWidthClassName="max-w-6xl"
-        title="Projects"
-        subtitle="Your boards and their tasks."
+        title="Goals"
+        subtitle="Your boards and the steps that move them forward."
       />
 
       <div className="mx-auto w-full max-w-6xl">
@@ -56,7 +60,7 @@ export default function ProjectsPage() {
               isLoading={allProjects.isLoading}
               error={allProjects.error}
               onRetry={() => void allProjects.refetch()}
-              emptyMessage="No projects yet."
+              emptyMessage="No goals yet."
             />
           </TabsContent>
           <TabsContent value="table">
@@ -69,7 +73,7 @@ export default function ProjectsPage() {
               onRetry={() => void allProjects.refetch()}
               getRowId={(project) => project.id}
               getRowHref={(project) => `/projects/${encodeURIComponent(project.id)}`}
-              emptyMessage="No projects yet."
+              emptyMessage="No goals yet."
             />
           </TabsContent>
         </Tabs>

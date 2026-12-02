@@ -57,7 +57,7 @@ const initialColumns: Record<ColumnId, Task[]> = {
     { id: 'task-checklist', code: 'OPS-04', title: 'Prepare launch checklist', priority: 'medium', assignee: 'Sam Rivera', estimate: '3 pts', labels: ['Launch'] },
   ],
   done: [
-    { id: 'task-scope', code: 'PLAN-02', title: 'Define project scope', priority: 'low', assignee: 'Maya Okafor', labels: ['Planning'] },
+    { id: 'task-scope', code: 'PLAN-02', title: 'Define the launch goal', priority: 'low', assignee: 'Maya Okafor', labels: ['Planning'] },
   ],
 }
 
@@ -122,7 +122,7 @@ function TaskColumn({ value, tasks, onAddTask, isOverlay, ...props }: TaskColumn
           {tasks.filter((task) => isOverlay || task.id !== 'task-draft-email').map((task) => <TaskCard key={task.id} task={task} isOverlay={isOverlay} />)}
           {value === 'todo' && !isOverlay && <div className={styles.newTask} data-added={tasks.some((task) => task.id === 'task-draft-email')}><div className="min-h-0 overflow-hidden">{tasks.some((task) => task.id === 'task-draft-email') && <TaskCard task={tasks.find((task) => task.id === 'task-draft-email')!} />}</div></div>}
         </KanbanColumnContent>
-        <button type="button" onClick={onAddTask} className="mt-1 flex h-8 w-full items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"><Plus className="size-3.5" />Add task</button>
+        <button type="button" onClick={onAddTask} className="mt-1 flex h-8 w-full items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"><Plus className="size-3.5" />Add step</button>
       </section>
     </KanbanColumn>
   )
@@ -184,7 +184,7 @@ function KanbanDemoModern() {
                 [columnId]: [...current[columnId], {
                   id: 'task-' + columnId + '-' + Date.now(),
                   code: 'TASK-NEW',
-                  title: 'Untitled task',
+                  title: 'Untitled step',
                   priority: 'low',
                 }],
               }))}
@@ -201,8 +201,8 @@ function KanbanDemoModern() {
         </KanbanOverlay>
       </Kanban>
       <div className="mt-3 flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 shadow-sm">
-        <input aria-label="Add a task to To Do" readOnly value={draft} placeholder="Add a task to To Do…" className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
-        <Button size="icon-sm" variant="secondary" disabled aria-label="Add task"><Send className="size-3.5" /></Button>
+        <input aria-label="Add a step to To Do" readOnly value={draft} placeholder="Add a step to To Do…" className="h-8 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+        <Button size="icon-sm" variant="secondary" disabled aria-label="Add step"><Send className="size-3.5" /></Button>
       </div>
     </div>
   )

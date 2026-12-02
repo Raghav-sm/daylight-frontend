@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AccountSkeleton } from './_components/account-skeleton';
 import { getGoogleAuthErrorMessage } from '@/features/auth/api';
 import {
   useCurrentUser,
@@ -20,6 +21,15 @@ import {
   useUpdateProfile,
 } from '@/features/auth/data';
 import { ApiError } from '@/lib/api-client';
+
+function GoogleConnectionSkeleton() {
+  return (
+    <div aria-busy="true" className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3.5 py-3">
+      <div className="flex min-w-0 items-center gap-3"><Skeleton className="size-9 shrink-0 rounded-lg" /><div className="space-y-2"><Skeleton className="h-4 w-16" /><Skeleton className="h-3 w-48 max-w-full" /></div></div>
+      <Skeleton className="h-8 w-24 shrink-0" />
+    </div>
+  );
+}
 
 function GoogleSignInSection({ canLinkGoogle }: { canLinkGoogle: boolean }) {
   const searchParams = useSearchParams();
@@ -78,7 +88,7 @@ function GoogleSignInSection({ canLinkGoogle }: { canLinkGoogle: boolean }) {
       )}
 
       {googleStatus.isLoading ? (
-        <Skeleton className="h-14 w-full rounded-lg" />
+        <GoogleConnectionSkeleton />
       ) : googleStatus.isError || !status ? (
         <p className="text-sm text-muted-foreground">Could not load Google sign-in status.</p>
       ) : (
@@ -149,7 +159,7 @@ function ConnectedAppsSection({ canDisconnect }: { canDisconnect: boolean }) {
     <section aria-labelledby="connected-apps-title" className="space-y-4 pt-2">
       <div className="space-y-1">
         <h2 id="connected-apps-title" className="text-sm font-medium">Connected apps</h2>
-        <p className="text-sm text-muted-foreground">Apps you approved to access your Daylight projects and tasks.</p>
+        <p className="text-sm text-muted-foreground">Apps you approved to access your Daylight goals and steps.</p>
       </div>
       {disconnect.isError && (
         <p role="alert" className="text-sm text-destructive">
@@ -157,7 +167,7 @@ function ConnectedAppsSection({ canDisconnect }: { canDisconnect: boolean }) {
         </p>
       )}
       {connectedApps.isLoading ? (
-        <Skeleton className="h-14 w-full rounded-lg" />
+        <div className="space-y-2">{[0, 1].map((item) => <div key={item} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3.5 py-3"><div className="space-y-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-3 w-52" /></div><Skeleton className="h-8 w-24" /></div>)}</div>
       ) : connectedApps.isError ? (
         <p className="text-sm text-muted-foreground">Could not load connected apps.</p>
       ) : connectedApps.data?.length ? (
@@ -168,10 +178,10 @@ function ConnectedAppsSection({ canDisconnect }: { canDisconnect: boolean }) {
                 <p className="text-sm font-medium">{app.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {app.scopes.includes('daylight:read') && app.scopes.includes('daylight:write')
-                    ? 'Read projects and tasks · Create and move tasks'
+                    ? 'Read goals and steps · Create and move steps'
                     : app.scopes.includes('daylight:write')
-                      ? 'Create and move tasks'
-                      : 'Read projects and tasks'}
+                      ? 'Create and move steps'
+                      : 'Read goals and steps'}
                 </p>
               </div>
               <Button type="button" variant="outline" size="sm"
@@ -213,9 +223,7 @@ export default function AccountPage() {
           title="Account"
           subtitle="View and update your Daylight account details."
         />
-        <div className="mx-auto w-full max-w-2xl space-y-6">
-          <Skeleton className="h-96 w-full rounded-xl" />
-        </div>
+        <AccountSkeleton />
       </>
     );
   }
@@ -270,7 +278,7 @@ export default function AccountPage() {
                 <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">{user.email}</p>
               </div>
 
-              <Suspense fallback={<Skeleton className="h-36 w-full rounded-xl" />}>
+              <Suspense fallback={<GoogleConnectionSkeleton />}>
                 <GoogleSignInSection canLinkGoogle={editingName} />
               </Suspense>
 

@@ -12,7 +12,7 @@ export function CallToActionSection() {
         Start with one small thing.
       </h2>
       <p className="mx-auto mt-4 max-w-lg text-muted-foreground">
-        A project, a task, or a conversation. Daylight meets you where you already are.
+        A goal, a step, or a conversation. Daylight meets you where you already are.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button asChild size="lg" className="rounded-full px-6">

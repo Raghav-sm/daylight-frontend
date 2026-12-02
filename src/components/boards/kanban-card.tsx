@@ -36,7 +36,7 @@ export function KanbanCard({ task, className }: { task: TaskSummary; className?:
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {dateLabel && <span className="inline-flex items-center gap-1"><CalendarDays aria-hidden="true" className="size-3.5 shrink-0" /><span className="truncate">{dateLabel}</span></span>}
-          {task.subtaskCount > 0 && <span>{task.completedSubtaskCount}/{task.subtaskCount} subtasks</span>}
+          {task.subtaskCount > 0 && <span>{task.completedSubtaskCount}/{task.subtaskCount} checklist items</span>}
         </div>
         <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">{initial}</span>
       </div>

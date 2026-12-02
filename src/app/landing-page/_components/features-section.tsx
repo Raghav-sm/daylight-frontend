@@ -11,7 +11,7 @@ export function FeaturesSection() {
           Make space. Move forward.
         </h2>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-          Keep projects and tasks in view. When it is easier to ask, tell Daylight what changed and see the same board update.
+          Keep goals and steps in view. When it is easier to ask, tell Daylight what changed and see the same board update.
         </p>
       </div>
 
@@ -25,7 +25,7 @@ export function FeaturesSection() {
             Tell it what changed.
           </h3>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            Add a task in your own words. Daylight puts it on the same board and shows you what changed.
+            Add a step in your own words. Daylight puts it on the same board and shows you what changed.
           </p>
         </div>
         <AssistantChatMockup />

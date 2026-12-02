@@ -103,12 +103,12 @@ export function ProjectSettingsDialog({
     const trimmedName = name.trim();
     if (!trimmedName) return;
     if (projects.some((item) => item.id !== project.id && item.name.toLocaleLowerCase() === trimmedName.toLocaleLowerCase())) {
-      setError('A project with that name already exists.');
+      setError('A goal with that name already exists.');
       return;
     }
     const saved = await onSave(project.id, trimmedName, color);
     if (!saved) {
-      setError('The project could not be saved. Please try again.');
+      setError('The goal could not be saved. Please try again.');
       return;
     }
     handleOpenChange(false);
@@ -119,7 +119,7 @@ export function ProjectSettingsDialog({
     const deleted = await onDelete(project.id);
     setDeleting(false);
     if (!deleted) {
-      setDeleteError('This project could not be deleted. Move or delete its tasks first.');
+      setDeleteError('This goal could not be deleted. Move or delete its steps first.');
       return;
     }
     setDeleteOpen(false);
@@ -176,18 +176,18 @@ export function ProjectSettingsDialog({
 
   const screens: Record<ProjectSettingsView, DialogFlowScreen> = {
     settings: {
-      title: 'Project settings',
-      description: 'Update project details and manage its workflow stages.',
+      title: 'Goal settings',
+      description: 'Update goal details and arrange its stages.',
       content: (
         <form onSubmit={saveProject} className="space-y-4">
           <div>
-            <label htmlFor="project-name" className="mb-1.5 block text-sm font-medium">Project name</label>
+            <label htmlFor="project-name" className="mb-1.5 block text-sm font-medium">Goal name</label>
             <Input id="project-name" autoFocus value={name} onChange={(event) => setName(event.target.value)} required />
           </div>
           <div>
-            <label htmlFor="project-color" className="mb-1.5 block text-sm font-medium">Project color</label>
+            <label htmlFor="project-color" className="mb-1.5 block text-sm font-medium">Accent color</label>
             <Select value={color} onValueChange={(value: ProjectColor) => setColor(value)}>
-              <SelectTrigger id="project-color" aria-label="Project color"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="project-color" aria-label="Accent color"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {projectColors.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
@@ -201,7 +201,7 @@ export function ProjectSettingsDialog({
             <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-3">
               <div className="min-w-0">
                 <p className="text-sm font-medium">Stages</p>
-                <p className="text-xs text-muted-foreground">{stages.length} in this project</p>
+                <p className="text-xs text-muted-foreground">{stages.length} in this goal</p>
               </div>
               <Button type="button" variant="secondary" size="sm" onClick={() => changeView('stages')}>
                 <ListChecks aria-hidden="true" />Manage stages
@@ -225,8 +225,8 @@ export function ProjectSettingsDialog({
     },
     stages: {
       title: 'Manage stages',
-      description: 'Set where tasks start and finish, and arrange the board columns.',
-      backLabel: 'Project settings',
+      description: 'Set where steps start and finish, and arrange the board columns.',
+      backLabel: 'Goal settings',
       onBack: () => changeView('settings'),
       content: stages.length > 0 ? (
         <div className="space-y-2">
@@ -241,7 +241,7 @@ export function ProjectSettingsDialog({
                     <span data-project-color={stage.color} className="project-color-dot size-2.5 shrink-0 rounded-full" />
                     <span className="truncate text-sm font-medium">{stage.name}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">
-                      {taskCount} {taskCount === 1 ? 'task' : 'tasks'}
+                      {taskCount} {taskCount === 1 ? 'step' : 'steps'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
@@ -258,9 +258,9 @@ export function ProjectSettingsDialog({
                     size="icon-sm"
                     aria-label={`Delete ${stage.name} stage`}
                     title={isLastStage
-                      ? 'A project must have at least one stage'
+                      ? 'A goal must have at least one stage'
                       : !stageTaskCountsReady
-                        ? 'Task counts are still loading'
+                        ? 'Step counts are still loading'
                         : `Delete ${stage.name}`}
                     disabled={savingStage || isLastStage || !stageTaskCountsReady}
                     onClick={() => openStageDelete(stage)}
@@ -280,8 +280,8 @@ export function ProjectSettingsDialog({
       title: stageToDelete ? `Delete “${stageToDelete.name}”?` : 'Delete stage',
       description: stageToDelete
         ? (stageTaskCounts[stageToDelete.id] ?? 0) > 0
-          ? `${stageTaskCounts[stageToDelete.id]} ${stageTaskCounts[stageToDelete.id] === 1 ? 'task is' : 'tasks are'} in this stage. Choose where to move ${stageTaskCounts[stageToDelete.id] === 1 ? 'it' : 'them'}.`
-          : 'This stage will be removed from the project.'
+          ? `${stageTaskCounts[stageToDelete.id]} ${stageTaskCounts[stageToDelete.id] === 1 ? 'step is' : 'steps are'} in this stage. Choose where to move ${stageTaskCounts[stageToDelete.id] === 1 ? 'it' : 'them'}.`
+          : 'This stage will be removed from the goal.'
         : undefined,
       backLabel: 'Manage stages',
       onBack: returnToStages,
@@ -289,7 +289,7 @@ export function ProjectSettingsDialog({
         <>
           {(stageTaskCounts[stageToDelete.id] ?? 0) > 0 && (
             <div className="space-y-1.5">
-              <label htmlFor="stage-delete-target" className="text-sm font-medium">Move tasks to</label>
+              <label htmlFor="stage-delete-target" className="text-sm font-medium">Move steps to</label>
               <Select value={targetStageId} onValueChange={setTargetStageId}>
                 <SelectTrigger id="stage-delete-target"><SelectValue placeholder="Choose a stage" /></SelectTrigger>
                 <SelectContent>
@@ -327,7 +327,7 @@ export function ProjectSettingsDialog({
         views={screens}
         className="max-w-lg"
         trigger={!hideTrigger ? (
-          <Button ref={editTriggerRef} type="button" size="sm"><Pencil aria-hidden="true" />Edit project</Button>
+          <Button ref={editTriggerRef} type="button" size="sm"><Pencil aria-hidden="true" />Edit goal</Button>
         ) : undefined}
         onCloseAutoFocus={(event) => {
           if (openDeleteAfterSettingsClose.current) {
@@ -351,7 +351,7 @@ export function ProjectSettingsDialog({
         }}>
           <AlertDialogHeader>
             <AlertDialogTitle className="font-sans">Delete “{project.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>This permanently deletes the project. Projects with tasks cannot be deleted.</AlertDialogDescription>
+            <AlertDialogDescription>This permanently deletes the goal. Goals with steps cannot be deleted.</AlertDialogDescription>
             {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -362,7 +362,7 @@ export function ProjectSettingsDialog({
               <Button type="button" variant="destructive" size="sm" disabled={deleting} onClick={(event) => {
                 event.preventDefault();
                 void deleteProject();
-              }}>{deleting ? 'Deleting…' : 'Delete project'}</Button>
+              }}>{deleting ? 'Deleting…' : 'Delete goal'}</Button>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

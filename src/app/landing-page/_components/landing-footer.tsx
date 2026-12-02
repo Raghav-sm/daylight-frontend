@@ -32,7 +32,7 @@ export function LandingFooter() {
           </Link>
         </nav>
         <p className="text-xs text-muted-foreground sm:text-right">
-          A clear space for your tasks.
+          A clear space for your goals and steps.
         </p>
       </div>
     </SectionFrame>

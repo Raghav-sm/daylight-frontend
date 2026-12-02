@@ -7,7 +7,7 @@ import { TabsList, TabsTrigger } from '@/components/ui/tabs';
 export default function ProjectsToolbar() {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <TabsList aria-label="Project views">
+      <TabsList aria-label="Goal views">
         <TabsTrigger value="cards" className="gap-1.5">
           <LayoutGrid aria-hidden="true" className="size-3.5" />
           Cards

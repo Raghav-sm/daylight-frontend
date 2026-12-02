@@ -65,14 +65,14 @@ function makeTask(
 }
 
 export const demoPrompt =
-  'Move Review landing page to In Progress and add a task to write the launch email for Friday.';
+  'Move Review landing page to In Progress and add a step to write the launch email for Friday.';
 
 export const initialDemoTasks: TaskSummary[] = [
   makeTask('t1', 'Write launch announcement', 'todo', 'high'),
   makeTask('t2', 'Polish the onboarding', 'todo', 'medium'),
   makeTask('t5', 'Review landing page', 'todo', 'medium'),
   makeTask('t3', 'Prepare launch checklist', 'progress', 'high'),
-  makeTask('t4', 'Define the project scope', 'done'),
+  makeTask('t4', 'Define the launch goal', 'done'),
 ];
 
 export const finalDemoTasks: TaskSummary[] = [

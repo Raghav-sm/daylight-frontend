@@ -12,12 +12,17 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
 import { useCreateProject, useProject, useProjects } from '@/features/projects/data';
 import { useCurrentUser, useLogout } from '@/features/auth/data';
 import { useTask } from '@/features/tasks/data';
 import { TaskHeaderMenu } from '@/app/(workspace)/tasks/[taskId]/_components/task-header-menu';
 import type { ProjectColor } from '@/features/projects/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 function AppShellSidebar() {
   const pathname = usePathname();
@@ -56,14 +61,10 @@ function AppShellSidebar() {
 
   const statusMessage = error
     ? {
-      text: error instanceof Error ? error.message : 'Could not load projects.',
+      text: error instanceof Error ? error.message : 'Could not load goals.',
       onRetry: () => void refetch(),
     }
     : undefined;
-
-  if (isLoading) {
-    return <SidebarFallback />;
-  }
 
   return (
     <AppSidebar
@@ -71,6 +72,7 @@ function AppShellSidebar() {
       activeProjectId={activeProjectId}
       projects={summaries}
       projectCounts={projectCounts}
+      projectsLoading={isLoading}
       userName={currentUser.data?.user.name ?? 'User'}
       userEmail={currentUser.data?.user.email ?? ''}
       onLogout={() => void handleLogout()}
@@ -96,6 +98,21 @@ function AppShellBreadcrumbs() {
           <BreadcrumbItem>
             <BreadcrumbPage>Dashboard</BreadcrumbPage>
           </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+    );
+  }
+
+  if (pathname === '/plan' || pathname === '/how-was-your-day') {
+    const currentPage = pathname === '/plan' ? 'Plan' : 'How was your day?';
+    return (
+      <Breadcrumb className="min-w-0">
+        <BreadcrumbList className="flex-nowrap">
+          <BreadcrumbItem className="hidden sm:inline-flex">
+            <BreadcrumbLink asChild><Link href="/dashboard">Dashboard</Link></BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator className="hidden sm:block" />
+          <BreadcrumbItem><BreadcrumbPage>{currentPage}</BreadcrumbPage></BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
     );
@@ -130,7 +147,7 @@ function AppShellBreadcrumbs() {
           </BreadcrumbItem>
           <BreadcrumbSeparator className="hidden sm:block" />
           <BreadcrumbItem>
-            <BreadcrumbPage>Projects</BreadcrumbPage>
+              <BreadcrumbPage>Goals</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -149,12 +166,12 @@ function AppShellBreadcrumbs() {
           <BreadcrumbSeparator className="hidden sm:block" />
           <BreadcrumbItem className="hidden sm:inline-flex">
             <BreadcrumbLink asChild>
-              <Link href="/projects">Projects</Link>
+              <Link href="/projects">Goals</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator className="hidden sm:block" />
           <BreadcrumbItem className="min-w-0">
-            <BreadcrumbPage className="truncate">{project?.name ?? 'Project'}</BreadcrumbPage>
+            <BreadcrumbPage className="truncate">{project?.name ?? 'Goal'}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -174,7 +191,7 @@ function AppShellBreadcrumbs() {
             <BreadcrumbSeparator className="hidden md:block" />
             <BreadcrumbItem className="hidden sm:inline-flex">
               <BreadcrumbLink asChild>
-                <Link href="/projects">Projects</Link>
+              <Link href="/projects">Goals</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden sm:block" />
@@ -182,16 +199,16 @@ function AppShellBreadcrumbs() {
               {task?.projectId ? (
                 <BreadcrumbLink asChild>
                   <Link href={`/projects/${encodeURIComponent(task.projectId)}`} className="truncate">
-                    {project?.name ?? 'Project'}
+                    {project?.name ?? 'Goal'}
                   </Link>
                 </BreadcrumbLink>
               ) : (
-                <BreadcrumbPage className="truncate">{project?.name ?? 'Project'}</BreadcrumbPage>
+                <BreadcrumbPage className="truncate">{project?.name ?? 'Goal'}</BreadcrumbPage>
               )}
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem className="min-w-0">
-              <BreadcrumbPage className="truncate">{task?.title ?? 'Task'}</BreadcrumbPage>
+              <BreadcrumbPage className="truncate">{task?.title ?? 'Step'}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -214,10 +231,12 @@ function AppShellBreadcrumbs() {
 function SidebarFallback() {
   return (
     <AppSidebar
-      activePath="/projects"
+      activePath=""
       activeProjectId={null}
       projects={[]}
       projectCounts={{}}
+      projectsLoading
+      userLoading
       onProjectCreate={async () => null}
     />
   );
@@ -233,15 +252,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" aria-label="Toggle sidebar" />
           <Suspense
-            fallback={(
-              <Breadcrumb className="min-w-0">
-                <BreadcrumbList>
-                  <BreadcrumbItem>
-                    <BreadcrumbPage>Daylight</BreadcrumbPage>
-                  </BreadcrumbItem>
-                </BreadcrumbList>
-              </Breadcrumb>
-            )}
+            fallback={<div aria-label="Loading breadcrumb" aria-busy="true"><Skeleton className="h-4 w-28" /></div>}
           >
             <AppShellBreadcrumbs />
           </Suspense>

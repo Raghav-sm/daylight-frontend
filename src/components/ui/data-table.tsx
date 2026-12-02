@@ -24,6 +24,7 @@ export type DataTableColumn<T> = {
   formatter?: (value: unknown, row: T) => ReactNode;
   className?: string;
   headerClassName?: string;
+  skeletonClassName?: string;
 };
 
 type DataTableProps<T> = {
@@ -87,7 +88,7 @@ export function DataTable<T>({
   const errorMessage = error instanceof Error ? error.message : 'Something went wrong.';
 
   return (
-    <Card className={cn('p-0', surface === 'transparent' && 'border border-border bg-transparent shadow-none ring-0', className)}>
+    <Card aria-busy={isLoading} className={cn('p-0', surface === 'transparent' && 'border border-border bg-transparent shadow-none ring-0', className)}>
       <CardContent className="p-0">
         <Table className={tableClassName}>
           <TableHeader>
@@ -114,7 +115,7 @@ export function DataTable<T>({
                       <Skeleton
                         className={cn(
                           'h-4',
-                          column.type === 'ACTIONS' ? 'ml-auto w-8' : 'w-24',
+                          column.skeletonClassName ?? (column.type === 'ACTIONS' ? 'ml-auto w-8' : 'w-24'),
                         )}
                       />
                     </TableCell>

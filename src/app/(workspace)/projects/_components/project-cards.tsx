@@ -20,17 +20,20 @@ export function ProjectCards({
   loadingCount = 4,
   error,
   onRetry,
-  emptyMessage = 'No projects yet.',
+  emptyMessage = 'No goals yet.',
 }: ProjectCardsProps) {
   if (isLoading) {
     return (
-      <div aria-label="Loading projects" className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div aria-label="Loading goals" aria-busy="true" className="grid gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {Array.from({ length: loadingCount }, (_, index) => (
           <div key={`loading-card-${index}`} className="project-folder">
             <span className="project-folder-tab" aria-hidden="true" />
             <div className="project-folder-surface">
-              <Skeleton className="h-6 w-2/3" />
-              <Skeleton className="h-3 w-1/2" />
+              <Skeleton className="h-5 w-2/3" />
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="h-3 w-14" />
+              </div>
             </div>
           </div>
         ))}
@@ -39,7 +42,7 @@ export function ProjectCards({
   }
 
   if (error) {
-    const message = error instanceof Error ? error.message : 'Could not load projects.';
+    const message = error instanceof Error ? error.message : 'Could not load goals.';
     return (
       <div
         role="alert"

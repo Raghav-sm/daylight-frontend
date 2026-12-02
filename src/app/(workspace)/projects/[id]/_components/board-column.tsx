@@ -49,7 +49,7 @@ export function BoardColumn({
 
         <KanbanColumnContent
           value={stage.id}
-          aria-label={`Drop tasks in ${stage.name}`}
+          aria-label={`Drop steps in ${stage.name}`}
           className="min-h-[18rem] flex-1 gap-2.5"
         >
           {tasks.map((task) => (
@@ -62,7 +62,7 @@ export function BoardColumn({
           ))}
           {tasks.length === 0 && (
             <p className="kanban-stage-empty rounded-xl border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
-              Drop a task here
+              Drop a step here
             </p>
           )}
         </KanbanColumnContent>
@@ -76,7 +76,7 @@ export function BoardColumn({
           trigger={(
             <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-muted-foreground">
               <Plus aria-hidden="true" />
-              Add task
+              Add step
             </Button>
           )}
         />

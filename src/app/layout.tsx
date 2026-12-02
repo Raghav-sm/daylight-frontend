@@ -14,7 +14,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Daylight",
-  description: "A clear space for your tasks.",
+  description: "A clear space to shape your goals and steps.",
   icons: {
     icon: [
       { url: "/daylight-icon.svg", type: "image/svg+xml" },

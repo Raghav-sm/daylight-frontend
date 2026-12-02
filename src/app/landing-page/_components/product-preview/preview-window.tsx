@@ -57,7 +57,7 @@ const TOTAL_MS = 18600;
 
 const previewSuggestions = [
   'Plan my day',
-  'Break down a task',
+  'Break down a goal',
   'Prepare a launch',
 ];
 
@@ -294,7 +294,7 @@ export function PreviewWindow() {
                     ) : (
                       <>
                         <BreadcrumbItem className="hidden sm:inline-flex">
-                          <span className="text-muted-foreground">Projects</span>
+                          <span className="text-muted-foreground">Goals</span>
                         </BreadcrumbItem>
                         <BreadcrumbSeparator className="hidden sm:block" />
                         <BreadcrumbItem className="min-w-0">
@@ -353,7 +353,7 @@ export function PreviewWindow() {
                       {demoProject.name} board
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Move tasks between stages by dragging them.
+                      Move steps between stages by dragging them.
                     </p>
                   </div>
                   <div className="hidden gap-2 sm:flex">
@@ -363,7 +363,7 @@ export function PreviewWindow() {
                     </Button>
                     <Button size="sm" tabIndex={-1}>
                       <Plus aria-hidden="true" />
-                      Add task
+                      Add step
                     </Button>
                   </div>
                 </div>
@@ -429,7 +429,7 @@ export function PreviewWindow() {
                               What would you like to get done?
                             </h3>
                             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                              A starting point for your next idea, a plan for your project,
+                              A starting point for your next idea, a plan for your goal,
                               <br className="hidden sm:block" /> or a little clarity on what comes next.
                             </p>
                           </div>
@@ -455,7 +455,7 @@ export function PreviewWindow() {
                                 <div className="flex min-w-0 items-center gap-2">
                                   <span className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-muted-foreground">
                                     <AtSign className="size-3.5" aria-hidden="true" />
-                                    <span className="hidden sm:inline">Change project</span>
+                                    <span className="hidden sm:inline">Change goal</span>
                                   </span>
                                   <span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-secondary px-2 py-1 text-xs">
                                     <span
@@ -483,7 +483,7 @@ export function PreviewWindow() {
                             </div>
 
                             <p className="mt-3 text-center text-[11px] text-muted-foreground">
-                              Write naturally. Start with a task, a project, or a question.
+                              Write naturally. Start with a goal, a step, or a question.
                             </p>
                             <div className="mt-3 flex flex-wrap justify-center gap-2">
                               {previewSuggestions.map((label) => (
@@ -545,7 +545,7 @@ export function PreviewWindow() {
                                               <Check className="size-4 shrink-0 text-stage-progress" aria-hidden="true" />
                                               <div className="min-w-0 flex-1">
                                                 <p className="truncate text-sm font-medium">Write the launch email</p>
-                                                <p className="text-xs text-muted-foreground">New task · Friday</p>
+                                                <p className="text-xs text-muted-foreground">New step · Friday</p>
                                               </div>
                                               <CornerUpRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                                             </div>
@@ -568,7 +568,7 @@ export function PreviewWindow() {
                                 <div className="flex items-center justify-between gap-2 px-3 pb-2">
                                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                                     <AtSign className="size-3.5" aria-hidden="true" />
-                                    Add project context
+                                    Add goal context
                                   </span>
                                   <Button
                                     type="button"

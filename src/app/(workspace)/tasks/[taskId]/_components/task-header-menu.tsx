@@ -61,18 +61,18 @@ export function TaskHeaderMenu({ task }: { task: Task | undefined }) {
           },
         });
       }
-      setStatus('Task duplicated.');
+      setStatus('Step duplicated.');
     } catch {
-      setStatus('Could not duplicate this task. Try again.');
+      setStatus('Could not duplicate this step. Try again.');
     }
   }
 
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setStatus('Task link copied.');
+      setStatus('Step link copied.');
     } catch {
-      setStatus('Could not copy the task link.');
+      setStatus('Could not copy the step link.');
     }
   }
 
@@ -83,7 +83,7 @@ export function TaskHeaderMenu({ task }: { task: Task | undefined }) {
       setDeleteOpen(false);
       router.push(`/projects/${encodeURIComponent(currentTask.projectId)}`);
     } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : 'Could not delete this task.');
+      setDeleteError(error instanceof Error ? error.message : 'Could not delete this step.');
     }
   }
 
@@ -93,7 +93,7 @@ export function TaskHeaderMenu({ task }: { task: Task | undefined }) {
         <span role="status" aria-live="polite" className="max-w-40 truncate text-xs text-muted-foreground">{status}</span>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Task actions">
+            <Button type="button" variant="ghost" size="icon-sm" aria-label="Step actions">
               <Ellipsis aria-hidden="true" />
             </Button>
           </DropdownMenuTrigger>
@@ -125,7 +125,7 @@ export function TaskHeaderMenu({ task }: { task: Task | undefined }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete &apos;{currentTask.title}&apos;?</AlertDialogTitle>
-            <AlertDialogDescription>This task and its subtasks will be removed.</AlertDialogDescription>
+            <AlertDialogDescription>This step and its checklist items will be removed.</AlertDialogDescription>
             {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
           </AlertDialogHeader>
           <AlertDialogFooter>

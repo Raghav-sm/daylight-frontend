@@ -88,7 +88,7 @@ export function IntegrationSection() {
           Seamless integration
         </h2>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
-          Connect Daylight to ChatGPT, Claude, Cursor, and VS Code. Ask about a task there, and the same board updates.
+          Connect Daylight to ChatGPT, Claude, Cursor, and VS Code. Ask about a step there, and the same board updates.
         </p>
       </div>
 

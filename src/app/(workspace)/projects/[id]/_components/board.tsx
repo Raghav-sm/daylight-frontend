@@ -51,12 +51,19 @@ export function Board({
 
   if (isLoading) {
     return (
-      <div aria-label="Loading board" className="grid grid-flow-col auto-cols-[14rem] gap-3 overflow-x-auto pb-4 lg:auto-cols-[18rem]">
-        {[0, 1, 2].map((index) => (
-          <div key={index} className="flex flex-col gap-2.5 rounded-2xl border border-border/60 bg-muted/40 p-2.5">
-            <Skeleton className="h-6 w-28" />
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-24 w-full rounded-xl" />
+      <div aria-label="Loading board" aria-busy="true" className="grid grid-flow-col auto-cols-[14rem] gap-3 overflow-x-auto pb-4 lg:auto-cols-[18rem]">
+        {[0, 1, 2, 3].map((index) => (
+          <div key={index} className="flex min-h-[28rem] flex-col gap-3 rounded-2xl border border-border/60 bg-muted/30 p-2.5">
+            <div className="flex items-center justify-between px-1 py-1"><Skeleton className="h-5 w-28" /><Skeleton className="size-5 rounded-full" /></div>
+            {[0, 1, 2].slice(0, index === 1 ? 3 : 2).map((item) => (
+              <div key={item} className="space-y-3 rounded-xl border border-border bg-card p-3.5 shadow-sm">
+                <Skeleton className="h-4 w-4/5" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-2/3" />
+                <div className="flex justify-between pt-1"><Skeleton className="h-5 w-14 rounded-full" /><Skeleton className="size-6 rounded-full" /></div>
+              </div>
+            ))}
+            <Skeleton className="mt-auto h-8 w-full" />
           </div>
         ))}
       </div>
@@ -83,7 +90,7 @@ export function Board({
   if (!project) {
     return (
       <Card className="rounded-xl px-6 py-12 text-center text-sm text-muted-foreground">
-        Project not found. Choose another project from the sidebar.
+        Goal not found. Choose another goal from the sidebar.
       </Card>
     );
   }

@@ -2,12 +2,13 @@
 
 import type { MouseEvent } from 'react';
 import Link from 'next/link';
-import { ChevronsUpDown, FolderKanban, LayoutDashboard, LogOut, Monitor, Moon, Plus, Sparkles, Sun, UserRound } from 'lucide-react';
+import { CalendarDays, ChevronsUpDown, FolderKanban, LayoutDashboard, LogOut, Monitor, Moon, PencilLine, Plus, Sparkles, Sun, UserRound } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import type { ProjectColor, ProjectSummary } from '@/features/projects/types';
 import { ProjectCreateDialog } from '@/components/projects/project-create-dialog';
 import { Logo } from '@/components/layout/logo';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,6 +43,8 @@ type AppSidebarProps = {
   activeProjectId: string | null;
   projects: ProjectSummary[];
   projectCounts: Record<string, number>;
+  projectsLoading?: boolean;
+  userLoading?: boolean;
   userName?: string;
   userEmail?: string;
   onLogout?: () => void;
@@ -67,6 +70,8 @@ export function AppSidebar({
   activeProjectId,
   projects,
   projectCounts,
+  projectsLoading = false,
+  userLoading = false,
   userName = 'User',
   userEmail = '',
   onLogout = () => {},
@@ -147,10 +152,26 @@ export function AppSidebar({
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={activePath === '/projects'} tooltip="Projects">
+                <SidebarMenuButton asChild isActive={activePath === '/plan'} tooltip="Plan">
+                  <Link href="/plan" onClick={(event) => handlePreviewClick(event, '/plan')}>
+                    <CalendarDays aria-hidden="true" />
+                    <span>Plan</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={activePath === '/how-was-your-day'} tooltip="How was your day?">
+                  <Link href="/how-was-your-day" onClick={(event) => handlePreviewClick(event, '/how-was-your-day')}>
+                    <PencilLine aria-hidden="true" />
+                    <span>How was your day?</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={activePath === '/projects'} tooltip="Goals">
                   <Link href="/projects" onClick={(event) => handlePreviewClick(event, '/projects')}>
                     <FolderKanban aria-hidden="true" />
-                    <span>All projects</span>
+                    <span>All goals</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -159,19 +180,34 @@ export function AppSidebar({
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Projects</SidebarGroupLabel>
-          <ProjectCreateDialog
-            projects={projects}
-            onCreate={onProjectCreate}
-            trigger={(
-              <SidebarGroupAction title="Create project">
-                <Plus aria-hidden="true" />
-                <span className="sr-only">Create project</span>
-              </SidebarGroupAction>
-            )}
-          />
+          <SidebarGroupLabel>Goals</SidebarGroupLabel>
+          {projectsLoading || userLoading ? (
+            <SidebarGroupAction disabled aria-label="Create goal unavailable while loading">
+              <Plus aria-hidden="true" />
+            </SidebarGroupAction>
+          ) : (
+            <ProjectCreateDialog
+              projects={projects}
+              onCreate={onProjectCreate}
+              trigger={(
+                <SidebarGroupAction title="Create goal">
+                  <Plus aria-hidden="true" />
+                  <span className="sr-only">Create goal</span>
+                </SidebarGroupAction>
+              )}
+            />
+          )}
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu aria-busy={projectsLoading}>
+              {projectsLoading && [0, 1, 2].map((item) => (
+                <SidebarMenuItem key={item}>
+                  <SidebarMenuButton disabled aria-hidden="true">
+                    <Skeleton className="size-2.5 shrink-0 rounded-full" />
+                    <Skeleton className="h-3.5 w-24 group-data-[collapsible=icon]:hidden" />
+                  </SidebarMenuButton>
+                  <SidebarMenuBadge><Skeleton className="h-3 w-4" /></SidebarMenuBadge>
+                </SidebarMenuItem>
+              ))}
               {projects.map((project, index) => (
                 <SidebarMenuItem key={project.id}>
                   <SidebarMenuButton
@@ -195,9 +231,9 @@ export function AppSidebar({
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
-            {projects.length === 0 && (
+            {!projectsLoading && projects.length === 0 && (
               <p className="px-2 py-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-                Create a project to get started.
+                Create a goal to get started.
               </p>
             )}
           </SidebarGroupContent>
@@ -205,7 +241,17 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter>
-        {preview ? (
+        {userLoading ? (
+          <SidebarMenu aria-busy="true">
+            <SidebarMenuItem>
+              <SidebarMenuButton disabled aria-hidden="true">
+                <Skeleton className="size-6 shrink-0 rounded-full" />
+                <Skeleton className="h-3.5 w-24 group-data-[collapsible=icon]:hidden" />
+                <Skeleton className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        ) : preview ? (
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton tabIndex={-1} tooltip={userName} className="pointer-events-none">

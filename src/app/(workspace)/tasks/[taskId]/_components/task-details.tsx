@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -82,7 +83,7 @@ type PendingNavigation = { kind: 'link'; href: string } | { kind: 'history' };
 
 export function TaskDetails({ task }: TaskDetailsProps) {
   const router = useRouter();
-  const { data: projectSummaries = [] } = useProjects();
+  const { data: projectSummaries = [], isLoading: projectsLoading } = useProjects();
   const updateTask = useUpdateTask();
 
   const [draft, setDraft] = useState<Task>(task);
@@ -325,18 +326,18 @@ export function TaskDetails({ task }: TaskDetailsProps) {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-3">
           <h2 className="font-heading flex min-h-10 items-end text-2xl tracking-tight">
-            {baseline.title.trim() || 'Untitled task'}
+            {baseline.title.trim() || 'Untitled step'}
           </h2>
           <Card className="min-w-0 gap-5 rounded-xl p-5 sm:p-6">
           <div className="space-y-1.5">
             <label htmlFor="task-title" className="block text-sm font-medium">
-              Task Name
+              Step name
             </label>
             <Input
               id="task-title"
               value={draft.title}
               onChange={(event) => updateDraft({ title: event.target.value })}
-              placeholder="Task title"
+              placeholder="Step name"
               required
             />
           </div>
@@ -346,7 +347,7 @@ export function TaskDetails({ task }: TaskDetailsProps) {
               Notes
             </p>
             <label htmlFor="task-notes" className="sr-only">
-              Task notes
+              Step notes
             </label>
             <Textarea
               id="task-notes"
@@ -361,24 +362,24 @@ export function TaskDetails({ task }: TaskDetailsProps) {
           <section className="space-y-3" aria-labelledby="task-subtasks-heading">
             <div className="flex items-center justify-between gap-3">
               <p id="task-subtasks-heading" className="block text-sm font-medium">
-                Subtasks
+                Checklist
               </p>
               <span className="text-xs text-muted-foreground">
                 {completedSubtasks}/{draft.subtasks.length}
               </span>
             </div>
-            {draft.subtasks.length === 0 && <p className="text-sm text-muted-foreground">No subtasks yet.</p>}
+            {draft.subtasks.length === 0 && <p className="text-sm text-muted-foreground">No checklist items yet.</p>}
             {draft.subtasks.length > 0 && (
               <ul className="space-y-1">
                 {draft.subtasks.map((subtask) => (
                   <li key={subtask.id} className="flex items-center gap-2 rounded-md py-1">
                     <Checkbox
-                      aria-label={`Complete subtask ${subtask.title}`}
+                      aria-label={`Complete checklist item ${subtask.title}`}
                       checked={subtask.completed}
                       onCheckedChange={(checked) => updateSubtask(subtask.id, { completed: checked === true })}
                     />
                     <Input
-                      aria-label="Subtask title"
+                      aria-label="Checklist item title"
                       className={`h-8 border-transparent bg-transparent px-2 shadow-none focus-visible:border-input ${subtask.completed ? 'text-muted-foreground line-through' : ''}`}
                       value={subtask.title}
                       onChange={(event) => updateSubtask(subtask.id, { title: event.target.value })}
@@ -388,7 +389,7 @@ export function TaskDetails({ task }: TaskDetailsProps) {
                       variant="destructive"
                       size="icon-sm"
                       className="shrink-0 bg-transparent text-muted-foreground shadow-none hover:text-destructive"
-                      aria-label={`Remove subtask ${subtask.title}`}
+                      aria-label={`Remove checklist item ${subtask.title}`}
                       onClick={() =>
                         updateDraft({ subtasks: draft.subtasks.filter((item) => item.id !== subtask.id) })
                       }
@@ -401,8 +402,8 @@ export function TaskDetails({ task }: TaskDetailsProps) {
             )}
             <div className="flex gap-2">
               <Input
-                aria-label="New subtask"
-                placeholder="Add a subtask"
+                aria-label="New checklist item"
+                placeholder="Add a checklist item"
                 value={newSubtaskTitle}
                 onChange={(event) => setNewSubtaskTitle(event.target.value)}
                 onKeyDown={(event) => {
@@ -435,52 +436,60 @@ export function TaskDetails({ task }: TaskDetailsProps) {
           <div className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="task-project" className="block text-sm font-medium">
-                Project
+                Goal
               </label>
-              <Select value={draft.projectId} onValueChange={setProject}>
-                <SelectTrigger id="task-project">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {projectSummaries.map((project) => (
-                    <SelectItem key={project.id} value={project.id}>
-                      {project.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {projectsLoading ? (
+                <Skeleton className="h-9 w-full" />
+              ) : (
+                <Select value={draft.projectId} onValueChange={setProject}>
+                  <SelectTrigger id="task-project">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {projectSummaries.map((project) => (
+                      <SelectItem key={project.id} value={project.id}>
+                        {project.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
             <div className="space-y-1.5">
               <label htmlFor="task-stage" className="block text-sm font-medium">
                 Stage
               </label>
-              <Select
-                value={
-                  placement?.kind === 'auto-transfer'
-                    ? 'auto'
-                    : (displayStageId ?? 'unassigned')
-                }
-                disabled={stagesLoading || !draftProject}
-                onValueChange={(value) => {
-                  if (value === 'auto') return;
-                  setStage(value === 'unassigned' ? null : value);
-                }}
-              >
-                <SelectTrigger id="task-stage">
-                  <SelectValue placeholder={stagesLoading ? 'Loading stages…' : 'Select stage'} />
-                </SelectTrigger>
-                <SelectContent>
-                  {placement?.kind === 'auto-transfer' && (
-                    <SelectItem value="auto">Assign automatically</SelectItem>
-                  )}
-                  <SelectItem value="unassigned">No stage</SelectItem>
-                  {draftProject?.stages.map((stage) => (
-                    <SelectItem key={stage.id} value={stage.id}>
-                      {stage.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {stagesLoading ? (
+                <Skeleton className="h-9 w-full" />
+              ) : (
+                <Select
+                  value={
+                    placement?.kind === 'auto-transfer'
+                      ? 'auto'
+                      : (displayStageId ?? 'unassigned')
+                  }
+                  disabled={!draftProject}
+                  onValueChange={(value) => {
+                    if (value === 'auto') return;
+                    setStage(value === 'unassigned' ? null : value);
+                  }}
+                >
+                  <SelectTrigger id="task-stage">
+                    <SelectValue placeholder="Select stage" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {placement?.kind === 'auto-transfer' && (
+                      <SelectItem value="auto">Assign automatically</SelectItem>
+                    )}
+                    <SelectItem value="unassigned">No stage</SelectItem>
+                    {draftProject?.stages.map((stage) => (
+                      <SelectItem key={stage.id} value={stage.id}>
+                        {stage.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
               {stagesError && (
                 <p role="alert" className="text-xs text-destructive">
                   Could not load stages.{' '}
@@ -491,7 +500,7 @@ export function TaskDetails({ task }: TaskDetailsProps) {
               )}
               {placement?.kind === 'auto-transfer' && !stagesError && (
                 <p className="text-xs text-muted-foreground">
-                  Stage will be assigned for the destination project when you save.
+                  Stage will be assigned for the destination goal when you save.
                 </p>
               )}
             </div>
@@ -565,7 +574,7 @@ export function TaskDetails({ task }: TaskDetailsProps) {
           </p>
           </Card>
           {(hasChanges || saveError) && (
-            <div className="flex flex-col items-end gap-2" role="region" aria-label="Task changes" aria-live="polite">
+            <div className="flex flex-col items-end gap-2" role="region" aria-label="Step changes" aria-live="polite">
               {saveError && <p className="w-full text-right text-sm text-destructive">{saveError}</p>}
               <div className="flex items-center gap-2">
                 <Button type="button" variant="secondary" size="sm" disabled={saving || updateTask.isPending} onClick={discardChanges}>
@@ -590,7 +599,7 @@ export function TaskDetails({ task }: TaskDetailsProps) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Discard changes?</AlertDialogTitle>
-            <AlertDialogDescription>You have unsaved changes. Leave this task and discard them?</AlertDialogDescription>
+            <AlertDialogDescription>You have unsaved changes. Leave this step and discard them?</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel asChild>

@@ -4,9 +4,9 @@ import { SectionFrame } from './section-frame';
 const useCases = [
   {
     icon: Layers3,
-    title: 'A project at work',
-    description: 'Keep launch tasks, owners, and due dates together from first draft to done.',
-    example: 'Product launch · 8 tasks',
+    title: 'A goal at work',
+    description: 'Keep launch steps and due dates together from first draft to done.',
+    example: 'Product launch · 8 steps',
   },
   {
     icon: CalendarDays,
@@ -17,13 +17,13 @@ const useCases = [
   {
     icon: BookOpen,
     title: 'Study with a plan',
-    description: 'Break reading or revision into smaller tasks and keep track of what is next.',
+    description: 'Break reading or revision into smaller steps and keep track of what is next.',
     example: 'Coursework · Reading · Review',
   },
   {
     icon: BriefcaseBusiness,
-    title: 'Several client projects',
-    description: 'Give each client a separate project, then see every task in its own board.',
+    title: 'Several client goals',
+    description: 'Give each client a separate goal, then see every step on its own board.',
     example: 'Client A · Client B · Client C',
   },
 ];
@@ -38,7 +38,7 @@ export function UseCasesSection() {
             One board for the work you are carrying.
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Keep different parts of life in separate projects, with the same simple way to plan and make progress.
+            Keep different parts of life in separate goals, with the same simple way to plan and make progress.
           </p>
         </div>
 
