@@ -23,12 +23,18 @@ export type ProfileUpdate = {
   name: string;
 };
 
+export type PasswordUpdate = {
+  newPassword: string;
+  currentPassword?: string;
+};
+
 export type GoogleAuthStatus = {
   configured: boolean;
   linked: boolean;
   linkedEmail: string | null;
   hasPassword: boolean;
   canUnlink: boolean;
+  passwordSetupReady: boolean;
 };
 
 export type GoogleLinkStartResponse = {

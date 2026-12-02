@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authApi } from '@/features/auth/api';
-import type { LoginCredentials, RegistrationCredentials, ProfileUpdate } from '@/features/auth/types';
+import type { GoogleAuthStatus, LoginCredentials, PasswordUpdate, RegistrationCredentials, ProfileUpdate } from '@/features/auth/types';
 
 export const authKeys = {
   currentUser: ['auth', 'current-user'] as const,
@@ -69,7 +69,30 @@ export function useGoogleAuthStatus() {
 
 export function useStartGoogleLink() {
   return useMutation({
-    mutationFn: () => authApi.startGoogleLink(),
+    mutationFn: (oauthContinue?: string | null) => authApi.startGoogleLink(oauthContinue),
+  });
+}
+
+export function useStartPasswordSetup() {
+  return useMutation({ mutationFn: () => authApi.startPasswordSetup() });
+}
+
+export function useUpdatePassword() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (changes: PasswordUpdate) => authApi.updatePassword(changes),
+    gcTime: 0,
+    onSuccess: async (response) => {
+      if (response) queryClient.setQueryData(authKeys.currentUser, response);
+      await queryClient.cancelQueries({ queryKey: authKeys.googleStatus });
+      queryClient.setQueryData<GoogleAuthStatus>(authKeys.googleStatus, (status) => status && ({
+        ...status,
+        hasPassword: true,
+        canUnlink: status.linked,
+        passwordSetupReady: false,
+      }));
+      void queryClient.invalidateQueries({ queryKey: authKeys.googleStatus });
+    },
   });
 }
 

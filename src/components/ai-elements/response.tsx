@@ -1,6 +1,24 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { cva } from 'class-variance-authority';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+const responseVariants = cva('space-y-2.5 text-sm leading-relaxed [overflow-wrap:anywhere]', {
+  variants: {
+    tone: { assistant: 'text-foreground/90' },
+  },
+  defaultVariants: { tone: 'assistant' },
+});
+
+const responseHeadingVariants = cva('font-semibold text-foreground', {
+  variants: { level: { primary: 'text-base', secondary: 'text-sm' } },
+  defaultVariants: { level: 'secondary' },
+});
+
+const inlineCodeVariants = cva('rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground');
+const codeBlockVariants = cva('overflow-x-auto rounded-xl border border-border bg-muted p-4 font-mono text-xs text-foreground');
+const tableContainerVariants = cva('overflow-x-auto rounded-xl border border-border bg-card');
 
 type Block =
   | { type: 'paragraph'; lines: string[] }
@@ -24,7 +42,7 @@ function parseInline(text: string): ReactNode[] {
     const token = match[0];
     if (token.startsWith('**') && token.endsWith('**')) {
       nodes.push(
-        <strong key={key++} className="font-semibold text-foreground">
+        <strong key={key++}>
           {token.slice(2, -2)}
         </strong>,
       );
@@ -32,7 +50,7 @@ function parseInline(text: string): ReactNode[] {
       nodes.push(
         <code
           key={key++}
-          className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[12px] text-foreground"
+          className={inlineCodeVariants()}
         >
           {token.slice(1, -1)}
         </code>,
@@ -156,16 +174,15 @@ function parseBlocks(markdown: string): Block[] {
   return blocks;
 }
 
-export function AssistantMessageContent({ content }: { content: string }) {
+export function Response({ content }: { content: string }) {
   const blocks = parseBlocks(content);
 
   return (
-    <div className="space-y-2.5 text-sm leading-relaxed text-foreground/90 [overflow-wrap:anywhere]">
+    <div className={responseVariants({ tone: 'assistant' })}>
       {blocks.map((block, index) => {
         if (block.type === 'heading') {
-          const sizeClass = block.level === 1 ? 'text-base' : 'text-sm';
           return (
-            <p key={index} className={`${sizeClass} font-semibold text-foreground`}>
+            <p key={index} className={responseHeadingVariants({ level: block.level === 1 ? 'primary' : 'secondary' })}>
               {parseInline(block.text)}
             </p>
           );
@@ -195,7 +212,7 @@ export function AssistantMessageContent({ content }: { content: string }) {
           return (
             <pre
               key={index}
-              className="overflow-x-auto rounded-lg border border-border/70 bg-secondary/50 p-3 font-mono text-xs text-foreground"
+              className={codeBlockVariants()}
             >
               <code>{block.content}</code>
             </pre>
@@ -204,29 +221,29 @@ export function AssistantMessageContent({ content }: { content: string }) {
 
         if (block.type === 'table') {
           return (
-            <div key={index} className="overflow-x-auto rounded-lg border border-border/80 bg-card/40">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-border/80 bg-secondary/40">
+            <div key={index} className={tableContainerVariants()}>
+              <Table>
+                <TableHeader>
+                  <TableRow>
                     {block.headers.map((header, headerIndex) => (
-                      <th key={headerIndex} className="px-3 py-2 font-medium text-foreground">
+                      <TableHead key={headerIndex}>
                         {parseInline(header)}
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {block.rows.map((row, rowIndex) => (
-                    <tr key={rowIndex}>
+                    <TableRow key={rowIndex}>
                       {block.headers.map((_, cellIndex) => (
-                        <td key={cellIndex} className="px-3 py-2 text-foreground/85">
+                        <TableCell key={cellIndex}>
                           {parseInline(row[cellIndex] ?? '')}
-                        </td>
+                        </TableCell>
                       ))}
-                    </tr>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           );
         }

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
@@ -86,11 +87,22 @@ function SheetContent({
   )
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+const sheetHeaderVariants = cva("flex flex-col gap-0.5 p-4", {
+  variants: {
+    variant: {
+      default: "",
+      chatHistory: "border-b border-border",
+    },
+  },
+  defaultVariants: { variant: "default" },
+})
+
+function SheetHeader({ className, variant, ...props }: React.ComponentProps<"div"> & VariantProps<typeof sheetHeaderVariants>) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-0.5 p-4", className)}
+      data-variant={variant}
+      className={cn(sheetHeaderVariants({ variant, className }))}
       {...props}
     />
   )
@@ -141,6 +153,7 @@ export {
   SheetClose,
   SheetContent,
   SheetHeader,
+  sheetHeaderVariants,
   SheetFooter,
   SheetTitle,
   SheetDescription,

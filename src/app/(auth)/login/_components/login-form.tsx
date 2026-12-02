@@ -19,13 +19,18 @@ export function LoginForm() {
   const login = useLogin();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const shouldLinkGoogle = searchParams.get('google_error') === 'account_exists';
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
       await login.mutateAsync({ email, password });
       const continuation = searchParams.get('oauth_continue');
-      if (continuation) {
+      if (shouldLinkGoogle) {
+        const params = new URLSearchParams({ google_link: '1' });
+        if (continuation) params.set('oauth_continue', continuation);
+        router.replace(`/account?${params.toString()}#sign-in-methods-title`);
+      } else if (continuation) {
         window.location.assign(`${getApiBaseUrl()}/oauth/continue?request=${encodeURIComponent(continuation)}`);
       } else {
         router.replace('/dashboard');
@@ -72,7 +77,14 @@ export function LoginForm() {
                 <label htmlFor="password" className="text-sm font-medium">Password</label>
                 <Input id="password" type="password" autoComplete="current-password" required minLength={12} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} />
               </div>
-              {login.isError && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              {login.isError && (
+                <div role="alert" className="space-y-1 text-sm">
+                  <p className="text-destructive">{error}</p>
+                  {login.error instanceof ApiError && login.error.status === 401 && (
+                    <p className="text-muted-foreground">If you normally sign in with Google, choose Continue with Google.</p>
+                  )}
+                </div>
+              )}
               <Button type="submit" disabled={login.isPending}>
                 {login.isPending ? 'Signing in…' : 'Sign in'}
               </Button>

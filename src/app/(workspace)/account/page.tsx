@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AccountSkeleton } from './_components/account-skeleton';
+import { PasswordCard, PasswordCardSkeleton } from './_components/password-card';
 import { getGoogleAuthErrorMessage } from '@/features/auth/api';
 import {
   useCurrentUser,
@@ -20,7 +21,7 @@ import {
   useUnlinkGoogle,
   useUpdateProfile,
 } from '@/features/auth/data';
-import { ApiError } from '@/lib/api-client';
+import { ApiError, getApiBaseUrl } from '@/lib/api-client';
 
 function GoogleConnectionSkeleton() {
   return (
@@ -37,13 +38,15 @@ function GoogleSignInSection({ canLinkGoogle }: { canLinkGoogle: boolean }) {
   const startLink = useStartGoogleLink();
   const unlinkGoogle = useUnlinkGoogle();
   const [unlinkedNotice, setUnlinkedNotice] = useState(false);
+  const guidedLink = searchParams.get('google_link') === '1';
+  const oauthContinue = guidedLink ? searchParams.get('oauth_continue') : null;
 
   const googleCallbackError = getGoogleAuthErrorMessage(searchParams.get('google_error'));
 
   async function handleLinkGoogle() {
     setUnlinkedNotice(false);
     try {
-      const response = await startLink.mutateAsync();
+      const response = await startLink.mutateAsync(oauthContinue);
       window.location.assign(response.authorizationUrl);
     } catch {
       // Error is shown inline below.
@@ -76,6 +79,20 @@ function GoogleSignInSection({ canLinkGoogle }: { canLinkGoogle: boolean }) {
         <h2 id="sign-in-methods-title" className="text-sm font-medium">Sign-in methods</h2>
         <p className="text-sm text-muted-foreground">Link your Google account so you can sign in with Google.</p>
       </div>
+      {guidedLink && status?.configured && !status.linked && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {canLinkGoogle
+            ? 'Select Link Google to add Google sign-in to this account.'
+            : 'Select Make changes below, then choose Link Google.'}
+        </p>
+      )}
+      {oauthContinue && (
+        <Button variant="secondary" size="sm" asChild>
+          <a href={`${getApiBaseUrl()}/oauth/continue?request=${encodeURIComponent(oauthContinue)}`}>
+            Continue to app authorization
+          </a>
+        </Button>
+      )}
       {unlinkedNotice && (
         <p role="status" className="rounded-lg border border-border bg-secondary/60 px-3 py-2 text-sm text-foreground">
           Google account unlinked.
@@ -241,7 +258,7 @@ export default function AccountPage() {
         subtitle="View and update your Daylight account details."
       />
 
-      <div className="mx-auto w-full max-w-2xl">
+      <div className="mx-auto w-full max-w-2xl space-y-4">
         <Card>
           <CardHeader>
             <CardTitle>Account details</CardTitle>
@@ -310,6 +327,9 @@ export default function AccountPage() {
             </form>
           </CardContent>
         </Card>
+        <Suspense fallback={<PasswordCardSkeleton />}>
+          <PasswordCard />
+        </Suspense>
       </div>
     </>
   );

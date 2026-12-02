@@ -1,8 +1,15 @@
 'use client';
 
 import { MessageSquare } from 'lucide-react';
+import { cva } from 'class-variance-authority';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
+import { CardDescription } from '@/components/ui/card';
 import type { AssistantConversationSummary } from '@/features/assistant/types';
+
+const historyFooterVariants = cva('border-t border-border px-4 py-3');
 
 type ConversationHistoryProps = {
   conversations: AssistantConversationSummary[];
@@ -14,27 +21,29 @@ type ConversationHistoryProps = {
 
 export function ConversationHistory({ conversations, activeId, onSelect, isLoading, hasError }: ConversationHistoryProps) {
   return (
-    <div className="daylight-agent-history" aria-label="Conversation history">
-      <nav aria-label="Previous chats" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-3">
-        {isLoading && <div aria-label="Loading conversations" aria-busy="true" className="space-y-2 px-2 py-3">{[0, 1, 2, 3, 4].map((item) => <div key={item} className="flex h-9 items-center gap-3 rounded-md px-2"><Skeleton className="size-4 shrink-0" /><Skeleton className="h-3 flex-1" /></div>)}</div>}
-        {hasError && <p role="alert" className="px-2 py-3 text-xs text-destructive">Conversation history could not be loaded.</p>}
-        {!isLoading && !hasError && conversations.length === 0 && (
-          <p className="px-2 py-3 text-xs leading-relaxed text-muted-foreground">Your conversations will appear here after you send a message.</p>
-        )}
-        {conversations.map((conversation) => (
-          <button
-            key={conversation.id}
-            type="button"
-            aria-current={activeId === conversation.id ? 'page' : undefined}
-            onClick={() => onSelect(conversation.id)}
-            className="daylight-agent-history-item"
-          >
-            <MessageSquare aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            <span className="min-w-0 truncate">{conversation.title}</span>
-          </button>
-        ))}
-      </nav>
-      <p className="border-t border-border px-4 py-3 text-[11px] text-muted-foreground">Saved to your Daylight account</p>
+    <div className="flex min-h-0 flex-1 flex-col" aria-label="Conversation history">
+      <ScrollArea className="min-h-0 flex-1">
+        <nav aria-label="Previous chats" className="space-y-1 px-2 py-3">
+          {isLoading && <div aria-label="Loading conversations" aria-busy="true" className="space-y-2 px-2 py-3">{[0, 1, 2, 3, 4].map((item) => <div key={item} className="flex h-9 items-center gap-3 rounded-md px-2"><Skeleton className="size-4 shrink-0" /><Skeleton className="h-3 flex-1" /></div>)}</div>}
+          {hasError && <Badge role="alert" variant="destructive">Conversation history could not be loaded.</Badge>}
+          {!isLoading && !hasError && conversations.length === 0 && (
+            <CardDescription className="px-2 py-3">Your conversations will appear here after you send a message.</CardDescription>
+          )}
+          {conversations.map((conversation) => (
+            <Button
+              key={conversation.id}
+              type="button"
+              variant="ghost"
+              aria-current={activeId === conversation.id ? 'page' : undefined}
+              onClick={() => onSelect(conversation.id)}
+            >
+              <MessageSquare aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 truncate">{conversation.title}</span>
+            </Button>
+          ))}
+        </nav>
+      </ScrollArea>
+      <CardDescription className={historyFooterVariants()}>Saved to your Daylight account</CardDescription>
     </div>
   );
 }

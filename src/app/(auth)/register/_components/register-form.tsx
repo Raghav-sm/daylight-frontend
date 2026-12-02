@@ -37,6 +37,11 @@ export function RegisterForm() {
   }
 
   const googleError = getGoogleAuthErrorMessage(searchParams.get('google_error'));
+  const signInParams = new URLSearchParams();
+  const continuation = searchParams.get('oauth_continue');
+  if (continuation) signInParams.set('oauth_continue', continuation);
+  if (searchParams.get('google_error') === 'account_exists') signInParams.set('google_error', 'account_exists');
+  const signInHref = signInParams.size ? `/login?${signInParams.toString()}` : '/login';
   const error = register.error instanceof ApiError ? register.error.message : 'Could not create your account. Try again.';
 
   return (
@@ -85,7 +90,7 @@ export function RegisterForm() {
             </form>
           </div>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            Already registered? <Link href={searchParams.get('oauth_continue') ? `/login?oauth_continue=${encodeURIComponent(searchParams.get('oauth_continue')!)}` : '/login'} className="font-medium text-foreground underline-offset-4 hover:underline">Sign in</Link>
+            Already registered? <Link href={signInHref} className="font-medium text-foreground underline-offset-4 hover:underline">Sign in</Link>
           </p>
         </CardContent>
       </Card>

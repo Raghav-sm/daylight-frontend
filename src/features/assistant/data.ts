@@ -2,8 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { assistantApi } from '@/features/assistant/api';
-import type { AssistantChatInput } from '@/features/assistant/types';
+import type { AssistantApprovalDecision, AssistantChatStreamInput } from '@/features/assistant/types';
 import { projectKeys } from '@/features/projects/data';
+import { planKeys } from '@/features/plan/data';
 
 export const assistantKeys = {
   modelCatalog: () => ['assistant', 'model-catalog'] as const,
@@ -42,26 +43,57 @@ export function useAssistantConversation(id: string | null) {
 export function useSendAssistantMessage() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: AssistantChatInput) => assistantApi.sendMessage(input),
+    mutationFn: (input: AssistantChatStreamInput) => assistantApi.sendMessage(input),
     onSuccess: (conversation) => {
-      queryClient.setQueryData(assistantKeys.conversation(conversation.id), conversation);
-      queryClient.setQueryData(
-        assistantKeys.conversations(),
-        (current: Awaited<ReturnType<typeof assistantApi.getConversations>> | undefined) => {
-          const summaries = current ?? [];
-          const summary = {
-            id: conversation.id,
-            title: conversation.title,
-            modelId: conversation.modelId,
-            effort: conversation.effort,
-            createdAt: conversation.createdAt,
-            updatedAt: conversation.updatedAt,
-          };
-          return [summary, ...summaries.filter((item) => item.id !== conversation.id)];
-        },
-      );
-      queryClient.invalidateQueries({ queryKey: projectKeys.list() });
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      updateConversationCache(queryClient, conversation);
+      if (!conversation.approvals.some((approval) => approval.status === 'pending')) {
+        invalidateDaylightData(queryClient);
+      }
     },
   });
+}
+
+export function useDecideAssistantApproval() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { conversationId: string; approvalId: string; decision: AssistantApprovalDecision }) =>
+      assistantApi.decideApproval(input.conversationId, input.approvalId, input.decision),
+    retry: false,
+    onSuccess: (conversation) => {
+      updateConversationCache(queryClient, conversation);
+      invalidateDaylightData(queryClient);
+    },
+    onError: async (_error, input) => {
+      await queryClient.invalidateQueries({ queryKey: assistantKeys.conversation(input.conversationId) });
+    },
+  });
+}
+
+function updateConversationCache(
+  queryClient: ReturnType<typeof useQueryClient>,
+  conversation: Awaited<ReturnType<typeof assistantApi.getConversation>>,
+) {
+  queryClient.setQueryData(assistantKeys.conversation(conversation.id), conversation);
+  queryClient.setQueryData(
+    assistantKeys.conversations(),
+    (current: Awaited<ReturnType<typeof assistantApi.getConversations>> | undefined) => {
+      const summaries = current ?? [];
+      const summary = {
+        id: conversation.id,
+        title: conversation.title,
+        modelId: conversation.modelId,
+        effort: conversation.effort,
+        createdAt: conversation.createdAt,
+        updatedAt: conversation.updatedAt,
+      };
+      return [summary, ...summaries.filter((item) => item.id !== conversation.id)];
+    },
+  );
+}
+
+function invalidateDaylightData(queryClient: ReturnType<typeof useQueryClient>) {
+  void queryClient.invalidateQueries({ queryKey: projectKeys.list() });
+  void queryClient.invalidateQueries({ queryKey: ['projects'], exact: false });
+  void queryClient.invalidateQueries({ queryKey: ['tasks'], exact: false });
+  void queryClient.invalidateQueries({ queryKey: planKeys.all });
 }

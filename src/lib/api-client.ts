@@ -107,3 +107,70 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   return body as T;
 }
+
+export async function streamRequest<TEvent>(
+  path: string,
+  options: RequestOptions,
+  onEvent: (event: TEvent) => void,
+): Promise<void> {
+  const method = options.method ?? 'POST';
+  const hasBody = options.body !== undefined;
+  const headers = buildHeaders(method, path, hasBody);
+  headers.set('Accept', 'text/event-stream');
+
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
+    method,
+    headers,
+    body: hasBody ? JSON.stringify(options.body) : undefined,
+    signal: options.signal,
+    credentials: 'include',
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+    if (response.status === 401 && !path.startsWith('/auth/') && typeof window !== 'undefined') {
+      setCsrfToken(null);
+      window.dispatchEvent(new Event('daylight:unauthorized'));
+    }
+    throw new ApiError(getErrorMessage(body), response.status);
+  }
+
+  if (!response.body) {
+    throw new ApiError('The assistant stream was unavailable. Please try again.', response.status);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  function dispatch(frame: string) {
+    const data = frame
+      .split('\n')
+      .filter((line) => line.startsWith('data:'))
+      .map((line) => line.slice(5).trimStart())
+      .join('\n');
+    if (!data) return;
+    onEvent(JSON.parse(data) as TEvent);
+  }
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done }).replace(/\r\n/g, '\n');
+
+      let frameEnd = buffer.indexOf('\n\n');
+      while (frameEnd >= 0) {
+        dispatch(buffer.slice(0, frameEnd));
+        buffer = buffer.slice(frameEnd + 2);
+        frameEnd = buffer.indexOf('\n\n');
+      }
+
+      if (done) break;
+    }
+
+    if (buffer.trim()) dispatch(buffer);
+  } finally {
+    reader.releaseLock();
+  }
+}

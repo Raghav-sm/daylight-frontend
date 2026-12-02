@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { History, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Logo } from '@/components/layout/logo';
 import { useProjects } from '@/features/projects/data';
@@ -12,125 +14,159 @@ import {
   useAssistantModelCatalog,
   useSendAssistantMessage,
 } from '@/features/assistant/data';
-import type { AssistantMessage, ReasoningEffort } from '@/features/assistant/types';
+import type {
+  AssistantConversation,
+  AssistantModelCatalog,
+  AssistantStreamEvent,
+  AssistantToolActivity,
+  ReasoningEffort,
+} from '@/features/assistant/types';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { AgentComposer } from './agent-composer';
 import { AgentTemplates } from './agent-templates';
-import { AssistantMessageContent } from './assistant-message-content';
+import { AssistantMessageView, type PendingTurn, ProposalForMessage, UserMessage } from './chat-messages';
 import { ConversationHistory } from './conversation-history';
-import './agent.css';
+import { PromptInput } from '@/components/ai-elements/prompt-input';
+import type { ReasoningProgress } from '@/components/ai-elements/reasoning';
+import { Suggestion, Suggestions } from '@/components/ai-elements/suggestion';
+import { Message, MessageContent, MessageHeader } from '@/components/ui/message';
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from '@/components/ui/message-scroller';
 
 const suggestions = [
-  { label: 'Plan my day', prompt: 'Help me plan my day around the steps that matter most.' },
-  { label: 'Break down a goal', prompt: 'Help me break a big goal into smaller, actionable steps.' },
-  { label: 'Prepare a launch', prompt: 'Help me prepare a launch checklist for one of my goals.' },
+  'Help me plan my day',
+  'Break a goal into steps',
+  'Prepare a launch checklist',
 ];
-
-type PendingTurn = {
-  id: string;
-  role: 'user';
-  content: string;
-  projectName: string | null;
-};
 
 function getMessageError(error: unknown) {
   return error instanceof Error ? error.message : 'The message could not be sent. Please try again.';
 }
 
-function UserMessage({ message }: { message: AssistantMessage | PendingTurn }) {
-  const projectName = 'projectName' in message ? message.projectName : null;
-  return (
-    <div className="ml-auto max-w-[90%] rounded-2xl rounded-br-md bg-secondary px-4 py-3 sm:max-w-[80%]">
-      <span className="sr-only">You: </span>
-      {projectName && <p className="mb-1.5 text-xs text-muted-foreground">@{projectName}</p>}
-      <p className="whitespace-pre-wrap text-sm leading-relaxed [overflow-wrap:anywhere]">{message.content}</p>
-    </div>
-  );
+function pickSupportedEffort(
+  supportedEfforts: ReasoningEffort[],
+  preferred: ReasoningEffort,
+): ReasoningEffort {
+  if (supportedEfforts.includes(preferred)) return preferred;
+  if (supportedEfforts.includes('medium')) return 'medium';
+  return supportedEfforts[0] ?? 'medium';
 }
 
-function AssistantMessageView({ content, pending = false }: { content: string; pending?: boolean }) {
-  return (
-    <div className="flex max-w-2xl items-start gap-3">
-      <span className="mt-1 shrink-0"><Logo variant="icon" size="inline" /></span>
-      <div className="min-w-0 flex-1">
-        {pending ? (
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {content}
-            <span className="ml-1 inline-block animate-pulse">…</span>
-          </p>
-        ) : (
-          <AssistantMessageContent content={content} />
-        )}
-      </div>
-    </div>
-  );
-}
+function resolveModelSelection(
+  catalog: AssistantModelCatalog | undefined,
+  conversation: AssistantConversation | undefined,
+  modelOverride: string | null,
+  effortOverride: ReasoningEffort | null,
+) {
+  const catalogModels = catalog?.models ?? [];
+  const availableModels = catalogModels.filter((model) => model.available);
 
-export function AgentWorkspace() {
-  const { data: projects = [] } = useProjects();
-  const modelCatalogQuery = useAssistantModelCatalog();
-  const modelCatalog = modelCatalogQuery.data;
-  const catalogModels = useMemo(
-    () => modelCatalog?.models ?? [],
-    [modelCatalog?.models],
-  );
-  const availableModels = useMemo(
-    () => catalogModels.filter((model) => model.available),
-    [catalogModels],
-  );
-  const conversationsQuery = useAssistantConversations();
-  const sendMessageMutation = useSendAssistantMessage();
-  const [draft, setDraft] = useState('');
-  const [projectId, setProjectId] = useState<string | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [pendingTurn, setPendingTurn] = useState<PendingTurn | null>(null);
-  const [sendError, setSendError] = useState<string | null>(null);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [modelOverride, setModelOverride] = useState<string | null>(null);
-  const [effortOverride, setEffortOverride] = useState<ReasoningEffort | null>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const messageListRef = useRef<HTMLElement>(null);
-  const activeConversationQuery = useAssistantConversation(activeId);
-  const activeConversation = activeId ? activeConversationQuery.data : undefined;
-  const messages = activeConversation?.messages ?? [];
-  const hasConversation = Boolean(activeId || pendingTurn);
-  const preferredModelId = modelOverride ?? activeConversation?.modelId ?? modelCatalog?.defaultModelId ?? null;
+  const preferredModelId = modelOverride ?? conversation?.modelId ?? catalog?.defaultModelId ?? null;
   const selectedModel = availableModels.find((model) => model.id === preferredModelId)
-    ?? availableModels.find((model) => model.id === modelCatalog?.defaultModelId)
+    ?? availableModels.find((model) => model.id === catalog?.defaultModelId)
     ?? availableModels[0]
-    ?? catalogModels.find((model) => model.id === modelCatalog?.defaultModelId)
+    ?? catalogModels.find((model) => model.id === catalog?.defaultModelId)
     ?? catalogModels[0];
+
   const modelId = selectedModel?.id ?? null;
-  const preferredEffort = effortOverride ?? activeConversation?.effort ?? 'medium';
-  const effort: ReasoningEffort = selectedModel && !selectedModel.supportedEfforts.includes(preferredEffort)
-    ? (selectedModel.supportedEfforts.includes('medium')
-      ? 'medium'
-      : selectedModel.supportedEfforts[0] ?? 'medium')
+  const preferredEffort = effortOverride ?? conversation?.effort ?? 'medium';
+  const effort = selectedModel
+    ? pickSupportedEffort(selectedModel.supportedEfforts, preferredEffort)
     : preferredEffort;
+
   const canSend = Boolean(
-    modelCatalog?.chatEnabled
+    catalog?.chatEnabled
     && selectedModel?.available
     && selectedModel.supportedEfforts.includes(effort),
   );
+
+  return { catalogModels, availableModels, modelId, effort, canSend };
+}
+
+export function AgentWorkspace() {
+  // 1. UI state
+  const [draft, setDraft] = useState('');
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [modelOverride, setModelOverride] = useState<string | null>(null);
+  const [effortOverride, setEffortOverride] = useState<ReasoningEffort | null>(null);
+
+  // 2. Live streaming state (cleared once a turn finishes)
+  const [pendingTurn, setPendingTurn] = useState<PendingTurn | null>(null);
+  const [liveReasoning, setLiveReasoning] = useState<ReasoningProgress | null>(null);
+  const [liveActivities, setLiveActivities] = useState<AssistantToolActivity[]>([]);
+
+  // 3. Refs (DOM focus + aborting in-flight streams on unmount)
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const streamControllerRef = useRef<AbortController | null>(null);
+
+  // 4. Server data & mutations
+  const { data: projects = [] } = useProjects();
+  const modelCatalogQuery = useAssistantModelCatalog();
+  const conversationsQuery = useAssistantConversations();
+  const activeConversationQuery = useAssistantConversation(activeId);
+  const sendMessageMutation = useSendAssistantMessage();
+
+  // 5. Derived values for rendering
+  const activeConversation = activeId ? activeConversationQuery.data : undefined;
+  const messages = activeConversation?.messages ?? [];
+  const approvals = activeConversation?.approvals ?? [];
+  const historyMessages = pendingTurn ? [...messages, pendingTurn] : messages;
+  const hasConversation = Boolean(activeId || pendingTurn);
+  const hasPendingApproval = approvals.some((approval) => approval.status === 'pending');
   const isSending = sendMessageMutation.isPending;
 
+  const { catalogModels, availableModels, modelId, effort, canSend } = resolveModelSelection(
+    modelCatalogQuery.data,
+    activeConversation,
+    modelOverride,
+    effortOverride,
+  );
+
   useEffect(() => {
-    const list = messageListRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [activeId, messages.length, pendingTurn?.id, isSending]);
+    return () => streamControllerRef.current?.abort();
+  }, []);
 
   function choosePrompt(prompt: string) {
     setDraft(prompt);
     inputRef.current?.focus();
   }
 
-  async function sendMessage() {
-    const text = draft.trim();
+  function receiveStreamEvent(event: AssistantStreamEvent) {
+    if (event.type === 'reasoning') {
+      setLiveReasoning(event);
+      return;
+    }
+    if (event.type === 'activity') {
+      setLiveActivities((current) => {
+        const index = current.findIndex((activity) => activity.id === event.activity.id);
+        if (index < 0) return [...current, event.activity];
+        const next = [...current];
+        next[index] = event.activity;
+        return next;
+      });
+    }
+  }
+
+  async function sendMessage(messageOverride?: string) {
+    const text = (messageOverride ?? draft).trim();
     if (!text || !canSend || isSending || !modelId) return;
     const selectedProjectName = projects.find((project) => project.id === projectId)?.name ?? null;
-    setPendingTurn({ id: crypto.randomUUID(), role: 'user', content: text, projectName: selectedProjectName });
+    const pendingId = crypto.randomUUID();
+    const controller = new AbortController();
+    streamControllerRef.current = controller;
+    setPendingTurn({ id: pendingId, role: 'user', content: text, projectName: selectedProjectName });
     setSendError(null);
     setDraft('');
+    setLiveReasoning({ status: 'running', title: 'Thinking' });
+    setLiveActivities([]);
 
     try {
       const conversation = await sendMessageMutation.mutateAsync({
@@ -139,16 +175,25 @@ export function AgentWorkspace() {
         modelId,
         effort,
         projectId,
+        signal: controller.signal,
+        onEvent: receiveStreamEvent,
       });
       setActiveId(conversation.id);
       setPendingTurn(null);
       setProjectId(null);
+      setLiveReasoning(null);
+      setLiveActivities([]);
       window.setTimeout(() => inputRef.current?.focus(), 0);
     } catch (error) {
+      if (controller.signal.aborted) return;
       setPendingTurn(null);
       setDraft(text);
       setSendError(getMessageError(error));
+      setLiveReasoning(null);
+      setLiveActivities([]);
       window.setTimeout(() => inputRef.current?.focus(), 0);
+    } finally {
+      if (streamControllerRef.current === controller) streamControllerRef.current = null;
     }
   }
 
@@ -160,6 +205,8 @@ export function AgentWorkspace() {
     setModelOverride(null);
     setEffortOverride(null);
     setSendError(null);
+    setLiveReasoning(null);
+    setLiveActivities([]);
     setHistoryOpen(false);
     inputRef.current?.focus();
   }
@@ -172,91 +219,138 @@ export function AgentWorkspace() {
     setModelOverride(null);
     setEffortOverride(null);
     setSendError(null);
+    setLiveReasoning(null);
+    setLiveActivities([]);
     setHistoryOpen(false);
   }
 
   function changeModel(id: string) {
     const nextModel = availableModels.find((model) => model.id === id);
     setModelOverride(id);
-    setEffortOverride(nextModel?.supportedEfforts.includes(effort)
-      ? effort
-      : nextModel?.supportedEfforts.includes('medium')
-        ? 'medium'
-        : nextModel?.supportedEfforts[0] ?? 'medium');
+    setEffortOverride(nextModel ? pickSupportedEffort(nextModel.supportedEfforts, effort) : 'medium');
   }
 
-  const historyMessages = pendingTurn ? [...messages, pendingTurn] : messages;
-
   return (
-    <div className="daylight-agent">
-      <div className="daylight-agent-layout mx-auto w-full max-w-6xl">
-        <div className="daylight-agent-main">
-          <div className="daylight-agent-toolbar">
-            {activeConversation && <span className="min-w-0 truncate text-sm text-muted-foreground">{activeConversation.title}</span>}
-            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-              <Button type="button" variant="ghost" size="sm" disabled={isSending} onClick={newConversation}><Plus aria-hidden="true" />New conversation</Button>
-              <Button type="button" variant="ghost" size="sm" disabled={isSending} onClick={() => setHistoryOpen(true)}><History aria-hidden="true" />View history</Button>
+    <MessageScrollerProvider autoScroll>
+      <div className="relative isolate h-[calc(100svh-6.5rem)] min-h-[28rem] w-full">
+        <div className="mx-auto h-full w-full max-w-6xl">
+          <div className="flex h-full min-h-0 min-w-0 flex-col">
+            <div className="flex min-h-10 items-center gap-4">
+              {activeConversation && <p className="min-w-0 truncate text-sm font-medium">{activeConversation.title}</p>}
+              <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+                <Button type="button" variant="ghost" size="sm" disabled={isSending} onClick={newConversation}><Plus aria-hidden="true" />New conversation</Button>
+                <Button type="button" variant="ghost" size="sm" disabled={isSending} onClick={() => setHistoryOpen(true)}><History aria-hidden="true" />View history</Button>
+              </div>
             </div>
-          </div>
 
-          {!hasConversation ? (
-            <div className="daylight-agent-start">
-              <div className="mx-auto mb-6 max-w-2xl text-center">
-                <span className="daylight-agent-mark"><Logo size="hero" /></span>
-                <p className="mb-2 mt-2 text-xs font-medium text-muted-foreground">Daylight assistant</p>
-                <h1 className="font-sans text-3xl leading-tight tracking-tight sm:text-[34px]">What would you like to get done?</h1>
-                <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">A starting point for your next idea, a plan for your goal,<br className="hidden sm:block" /> or a little clarity on what comes next.</p>
-              </div>
-              <div className="mx-auto w-full max-w-3xl">
-                <AgentComposer value={draft} onChange={setDraft} onSubmit={sendMessage} inputRef={inputRef} projects={projects} projectId={projectId} onProjectChange={setProjectId} models={catalogModels} modelsLoading={modelCatalogQuery.isLoading} modelId={modelId} onModelChange={changeModel} effort={effort} onEffortChange={setEffortOverride} canSend={canSend} isSending={isSending} />
-                {modelCatalogQuery.isError && (
-                  <p role="status" className="mt-2.5 text-center text-[11px] text-muted-foreground">Model options could not be loaded. Refresh the page to try again.</p>
-                )}
-                {sendError && <p role="alert" className="mt-2 text-center text-xs text-destructive">{sendError}</p>}
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  {suggestions.map((item) => <Button key={item.label} type="button" variant="outline" size="sm" className="rounded-full bg-card/70 text-xs" onClick={() => choosePrompt(item.prompt)}>{item.label}</Button>)}
+            {!hasConversation ? (
+              <div className="min-h-0 flex-1 overflow-y-auto py-2">
+                <div className="mx-auto mb-6 max-w-2xl text-center">
+                  <span className="mx-auto flex items-center justify-center"><Logo size="hero" /></span>
+                  <MessageHeader className="mb-2 mt-2 justify-center text-xs">Daylight assistant</MessageHeader>
+                  <h1 className="font-sans text-3xl leading-tight tracking-tight sm:text-[34px]">What would you like to get done?</h1>
+                  <CardDescription className="mx-auto mt-2 max-w-lg leading-relaxed">A starting point for your next idea, a plan for your goal,<br className="hidden sm:block" /> or a little clarity on what comes next.</CardDescription>
                 </div>
-              </div>
-              <AgentTemplates onSelect={choosePrompt} />
-            </div>
-          ) : (
-            <div className="daylight-agent-chat">
-              <section ref={messageListRef} aria-label="Conversation" className="daylight-agent-messages">
-                <div role="log" aria-live="polite" aria-relevant="additions" className="mx-auto max-w-3xl space-y-5 py-6">
-                  {activeId && activeConversationQuery.isLoading && <div aria-label="Loading conversation" aria-busy="true" className="space-y-6 py-8"><div className="ml-auto max-w-[78%] space-y-2 rounded-2xl rounded-br-md border border-border bg-muted/30 p-4"><Skeleton className="h-3 w-52 max-w-full" /><Skeleton className="h-3 w-36" /></div><div className="max-w-[84%] space-y-3 rounded-2xl rounded-bl-md border border-border bg-card p-4"><Skeleton className="h-3 w-40" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-4/5" /><Skeleton className="h-3 w-2/3" /></div><div className="ml-auto max-w-[72%] space-y-2 rounded-2xl rounded-br-md border border-border bg-muted/30 p-4"><Skeleton className="h-3 w-44" /></div></div>}
-                  {activeId && activeConversationQuery.isError && <p role="alert" className="py-8 text-center text-sm text-destructive">This conversation could not be loaded.</p>}
-                  {historyMessages.map((message) => (
-                    <div key={message.id} className="space-y-5">
-                      {message.role === 'user'
-                        ? <UserMessage message={message} />
-                        : <AssistantMessageView content={message.content} />}
-                    </div>
-                  ))}
-                  {isSending && <AssistantMessageView content="Working on that" pending />}
-                  {sendError && <p role="alert" className="mx-auto max-w-3xl text-sm text-destructive">{sendError} Your message is back in the composer so you can retry.</p>}
-                </div>
-              </section>
-              <div className="daylight-agent-chat-composer">
                 <div className="mx-auto w-full max-w-3xl">
-                  <AgentComposer active value={draft} onChange={setDraft} onSubmit={sendMessage} inputRef={inputRef} projects={projects} projectId={projectId} onProjectChange={setProjectId} models={catalogModels} modelsLoading={modelCatalogQuery.isLoading} modelId={modelId} onModelChange={changeModel} effort={effort} onEffortChange={setEffortOverride} canSend={canSend} isSending={isSending} />
+                  <Suggestions className="mb-3 justify-center">
+                    {suggestions.map((suggestion) => (
+                      <Suggestion
+                        key={suggestion}
+                        suggestion={suggestion}
+                        disabled={!canSend || isSending}
+                        onSelect={(prompt) => void sendMessage(prompt)}
+                      />
+                    ))}
+                  </Suggestions>
+                  <PromptInput value={draft} onChange={setDraft} onSubmit={sendMessage} inputRef={inputRef} projects={projects} projectId={projectId} onProjectChange={setProjectId} models={catalogModels} modelsLoading={modelCatalogQuery.isLoading} modelId={modelId} onModelChange={changeModel} effort={effort} onEffortChange={setEffortOverride} canSend={canSend} isSending={isSending} />
                   {modelCatalogQuery.isError && (
-                    <p role="status" className="mt-2 text-center text-[11px] text-muted-foreground">Model options could not be loaded. Refresh the page to try again.</p>
+                    <Badge role="status" variant="outline" className="mx-auto mt-3">Model options could not be loaded. Refresh to try again.</Badge>
                   )}
+                  {sendError && <Badge role="alert" variant="destructive" className="mt-3">{sendError}</Badge>}
+                </div>
+                <AgentTemplates onSelect={choosePrompt} />
+              </div>
+            ) : (
+              <div className="flex min-h-0 flex-1 flex-col">
+                <MessageScroller aria-label="Conversation" className="h-0 min-h-0 flex-1">
+                  <MessageScrollerViewport>
+                    <MessageScrollerContent
+                      role="log"
+                      aria-live="polite"
+                      aria-relevant="additions"
+                      className="mx-auto w-full max-w-3xl gap-5 py-6"
+                    >
+                      {activeId && activeConversationQuery.isLoading && (
+                        <MessageScrollerItem messageId="loading-conversation" aria-busy="true" className="space-y-6 py-8">
+                          <Message align="end"><MessageContent><Skeleton className="h-12 w-64 max-w-full" /></MessageContent></Message>
+                          <Message><MessageContent className="w-full"><Skeleton className="h-4 w-40" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-4/5" /><Skeleton className="h-4 w-2/3" /></MessageContent></Message>
+                          <Message align="end"><MessageContent><Skeleton className="h-10 w-56 max-w-full" /></MessageContent></Message>
+                        </MessageScrollerItem>
+                      )}
+                      {activeId && activeConversationQuery.isError && (
+                        <MessageScrollerItem messageId="conversation-load-error">
+                          <Badge role="alert" variant="destructive">This conversation could not be loaded.</Badge>
+                        </MessageScrollerItem>
+                      )}
+                      {historyMessages.map((message) => (
+                        <MessageScrollerItem
+                          key={message.id}
+                          messageId={message.id}
+                          scrollAnchor={message.role === 'user'}
+                          className="space-y-4"
+                        >
+                          {message.role === 'user'
+                            ? <UserMessage message={message} />
+                            : (
+                              <>
+                                <AssistantMessageView content={message.content} activities={message.activities} />
+                                {activeId && <ProposalForMessage approvals={approvals} messageId={message.id} conversationId={activeId} />}
+                              </>
+                            )}
+                        </MessageScrollerItem>
+                      ))}
+                      {isSending && (
+                        <MessageScrollerItem messageId={`pending-assistant-${pendingTurn?.id ?? 'turn'}`}>
+                          <AssistantMessageView
+                            content=""
+                            activities={liveActivities}
+                            reasoning={liveReasoning}
+                            running
+                          />
+                        </MessageScrollerItem>
+                      )}
+                      {sendError && (
+                        <MessageScrollerItem messageId="send-error">
+                          <Badge role="alert" variant="destructive">{sendError} Your message is back in the composer so you can retry.</Badge>
+                        </MessageScrollerItem>
+                      )}
+                    </MessageScrollerContent>
+                  </MessageScrollerViewport>
+                  <MessageScrollerButton />
+                </MessageScroller>
+                <div className="shrink-0 pt-2 pb-1">
+                  <div className="mx-auto w-full max-w-3xl">
+                    {hasPendingApproval && <p className="mb-2 text-center text-sm text-muted-foreground">Confirm or cancel the action above before continuing this conversation.</p>}
+                    <PromptInput active value={draft} onChange={setDraft} onSubmit={sendMessage} inputRef={inputRef} projects={projects} projectId={projectId} onProjectChange={setProjectId} models={catalogModels} modelsLoading={modelCatalogQuery.isLoading} modelId={modelId} onModelChange={changeModel} effort={effort} onEffortChange={setEffortOverride} canSend={canSend && !hasPendingApproval} isSending={isSending} />
+                    {modelCatalogQuery.isError && (
+                      <Badge role="status" variant="outline" className="mt-2">Model options could not be loaded. Refresh to try again.</Badge>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
+        <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
+          <SheetContent side="right" className="gap-0 p-0">
+            <SheetHeader className="pr-12">
+              <SheetTitle>Conversation history</SheetTitle>
+              <SheetDescription>Open a saved conversation from your Daylight account.</SheetDescription>
+            </SheetHeader>
+            <ConversationHistory conversations={conversationsQuery.data ?? []} activeId={activeId} onSelect={selectConversation} isLoading={conversationsQuery.isLoading} hasError={conversationsQuery.isError} />
+          </SheetContent>
+        </Sheet>
       </div>
-      <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
-        <SheetContent side="right" className="gap-0 p-0">
-          <SheetHeader className="border-b border-border pr-12">
-            <SheetTitle>Conversation history</SheetTitle>
-            <SheetDescription>Open a saved conversation from your Daylight account.</SheetDescription>
-          </SheetHeader>
-          <ConversationHistory conversations={conversationsQuery.data ?? []} activeId={activeId} onSelect={selectConversation} isLoading={conversationsQuery.isLoading} hasError={conversationsQuery.isError} />
-        </SheetContent>
-      </Sheet>
-    </div>
+    </MessageScrollerProvider>
   );
 }

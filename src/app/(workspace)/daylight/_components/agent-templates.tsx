@@ -1,23 +1,23 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, CalendarDays, CheckCheck, Layers3, ListTodo, type LucideIcon } from 'lucide-react';
+import { CalendarDays, CheckCheck, Layers3, ListTodo, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 type Template = {
   title: string;
   description: string;
   category: 'Planning' | 'Steps' | 'Review';
   icon: LucideIcon;
-  color: 'amber' | 'blue' | 'green' | 'violet';
   prompt: string;
 };
 
 const templates: Template[] = [
-  { title: 'Make a plan for today', description: 'Choose what matters. Find your first step.', category: 'Planning', icon: CalendarDays, color: 'amber', prompt: 'Help me plan today. Ask about my priorities and available time, then suggest a focused list of steps.' },
-  { title: 'Break down an idea', description: 'From a big idea to a few doable steps.', category: 'Steps', icon: Layers3, color: 'blue', prompt: 'Help me break a big goal into actionable steps. First, ask what I want to accomplish.' },
-  { title: 'Prepare a launch', description: 'A clear checklist, from now to launch day.', category: 'Planning', icon: ListTodo, color: 'green', prompt: 'Help me prepare a launch checklist. Ask about the goal, target date, and what still needs to happen.' },
-  { title: 'Reflect on the week', description: 'What moved forward. What comes next.', category: 'Review', icon: CheckCheck, color: 'violet', prompt: 'Help me review my week. Ask what I finished, what is blocked, and what I should focus on next.' },
+  { title: 'Make a plan for today', description: 'Choose what matters. Find your first step.', category: 'Planning', icon: CalendarDays, prompt: 'Help me plan today. Ask about my priorities and available time, then suggest a focused list of steps.' },
+  { title: 'Break down an idea', description: 'From a big idea to a few doable steps.', category: 'Steps', icon: Layers3, prompt: 'Help me break a big goal into actionable steps. First, ask what I want to accomplish.' },
+  { title: 'Prepare a launch', description: 'A clear checklist, from now to launch day.', category: 'Planning', icon: ListTodo, prompt: 'Help me prepare a launch checklist. Ask about the goal, target date, and what still needs to happen.' },
+  { title: 'Reflect on the week', description: 'What moved forward. What comes next.', category: 'Review', icon: CheckCheck, prompt: 'Help me review my week. Ask what I finished, what is blocked, and what I should focus on next.' },
 ];
 
 export function AgentTemplates({ onSelect }: { onSelect: (prompt: string) => void }) {
@@ -37,16 +37,21 @@ export function AgentTemplates({ onSelect }: { onSelect: (prompt: string) => voi
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {visibleTemplates.map(({ title, description, category: templateCategory, icon: Icon, color, prompt }) => (
-          <button key={title} type="button" data-project-color={color} className="daylight-agent-template" onClick={() => onSelect(prompt)}>
-            <div className="daylight-agent-template-heading">
-              <span className="daylight-agent-template-icon"><Icon aria-hidden="true" className="size-4" /></span>
-              <span className="text-[11px] text-muted-foreground">{templateCategory}</span>
-              <ArrowUpRight aria-hidden="true" className="daylight-agent-template-arrow ml-auto size-3.5" />
-            </div>
-            <h3 className="mt-3 font-sans text-sm font-medium">{title}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
-          </button>
+        {visibleTemplates.map(({ title, description, category: templateCategory, icon: Icon, prompt }) => (
+          <Button
+            key={title}
+            type="button"
+            variant="outline"
+            className="h-auto min-h-36 w-full flex-col items-stretch justify-start whitespace-normal p-4 text-left"
+            onClick={() => onSelect(prompt)}
+          >
+            <span className="flex w-full items-center gap-2 text-muted-foreground">
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <Badge variant="secondary">{templateCategory}</Badge>
+            </span>
+            <span className="mt-3 w-full font-medium">{title}</span>
+            <span className="w-full text-xs leading-relaxed text-muted-foreground">{description}</span>
+          </Button>
         ))}
       </div>
     </section>
